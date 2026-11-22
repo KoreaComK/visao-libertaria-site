@@ -46,6 +46,8 @@ $totalReservadas = count($pautasReservadas);
 								</div>
 								<div class="text-muted text-break mt-1" style="overflow-wrap: anywhere;">
 									Sugerido: <?= esc($pauta['apelido'] ?? ''); ?>
+									<?php $qcurtReservada = (int) ($pauta['qtde_curtidas'] ?? 0); ?>
+									· <?= $qcurtReservada ?> <?= $qcurtReservada === 1 ? 'curtida' : 'curtidas'; ?>
 								</div>
 							</div>
 						</div>

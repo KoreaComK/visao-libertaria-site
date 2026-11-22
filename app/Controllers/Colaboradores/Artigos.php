@@ -689,6 +689,7 @@ class Artigos extends BaseController
 						}
 						$isGravado = $this->artigoCriadorParaPublicacao($artigoId);
 						if ($isGravado === true) {
+							$this->colaboradoresNotificacoes->cadastraNotificacao($colaborador, 'escolheu sua notícia para', 'artigos', 'o artigo', $artigoId);
 							return $retorno->retorno(true, 'Seu artigo foi enviado para publicação com sucesso.', true);
 						} else {
 							return $retorno->retorno(false, 'Ocorreu um erro ao enviar para publicação.', true);
@@ -696,6 +697,7 @@ class Artigos extends BaseController
 					}
 					$isGravado = $this->artigoProximo($artigoId);
 					if ($isGravado === true) {
+						$this->colaboradoresNotificacoes->cadastraNotificacao($colaborador, 'escolheu sua notícia para', 'artigos', 'o artigo', $artigoId);
 						return $retorno->retorno(true, 'Seu artigo foi submetido para revisão com sucesso.', true);
 					} else {
 						return $retorno->retorno(false, 'Ocorreu um erro ao submeter para revisão.', true);

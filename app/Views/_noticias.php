@@ -348,9 +348,19 @@ document.addEventListener('DOMContentLoaded', function () {
 				status: '.vl-site-noticias .page-load-status',
 				scrollThreshold: 100
 			});
+			$grid.on('append.infiniteScroll', function (event, body, path, items) {
+				initTooltipsIn($(items));
+			});
 		}
 		initTooltipsIn($wrap);
 	}
+
+	$(document).on('click', '.vl-site-noticias .pautas-list [data-bs-toggle="tooltip"]', function () {
+		var tip = typeof bootstrap !== 'undefined' && bootstrap.Tooltip ? bootstrap.Tooltip.getInstance(this) : null;
+		if (tip) {
+			tip.hide();
+		}
+	});
 
 	function idsTodasCategorias() {
 		var ids = [];
@@ -907,6 +917,11 @@ $pautaListMaxPalavrasModal = $pautaListAplicaLimitesModal ? (int) $config['pauta
 		'entityIdSelector' => '#idPauta',
 		'autoLoad'         => false,
 	], $jsonFlags); ?>;
+	window.VL_CURTIDAS = <?= json_encode([
+		'endpointPrefix' => base_url('colaboradores/pautas/curtir/'),
+		'csrfHeader'     => csrf_header(),
+		'csrfHash'       => csrf_hash(),
+	], $jsonFlags); ?>;
 </script>
 <script defer src="<?= site_url('public/js/colaboradores-contagem-palavras.js'); ?>"></script>
 <script defer src="<?= site_url('public/js/colaboradores-comentarios.js'); ?>"></script>
@@ -915,6 +930,62 @@ $pautaListMaxPalavrasModal = $pautaListAplicaLimitesModal ? (int) $config['pauta
 		if (typeof window.VL_CONTAGEM_PALAVRAS_INIT === 'function') {
 			window.VL_CONTAGEM_PALAVRAS_INIT();
 		}
+	});
+
+	document.addEventListener('DOMContentLoaded', function () {
+		var cfg = window.VL_CURTIDAS;
+
+		function atualizarTooltipCurtida($wrap, texto) {
+			var el = $wrap.get(0);
+			var tip = typeof bootstrap !== 'undefined' && bootstrap.Tooltip ? bootstrap.Tooltip.getInstance(el) : null;
+			if (tip) {
+				tip.dispose();
+			}
+			$wrap.attr('title', texto);
+			if (tip) {
+				new bootstrap.Tooltip(el);
+			}
+		}
+
+		function atualizarBotaoCurtida($btn, curtido, qtde) {
+			var texto = curtido ? 'Descurtir' : 'Curtir';
+			$btn.find('i').toggleClass('bi-heart-fill', curtido).toggleClass('bi-heart', !curtido);
+			$btn.find('.vl-curtidas-qtde').text(qtde);
+			$btn.attr('aria-pressed', curtido ? 'true' : 'false');
+			$btn.attr('aria-label', texto + ', ' + qtde + (qtde === 1 ? ' curtida' : ' curtidas'));
+			atualizarTooltipCurtida($btn.closest('.vl-curtida-wrap'), texto);
+		}
+
+		$(document).on('click', '.vl-btn-curtir', function () {
+			var $btn = $(this);
+			if (!cfg || $btn.prop('disabled') || $btn.data('enviando')) {
+				return;
+			}
+			var curtido = $btn.attr('aria-pressed') === 'true';
+			var headers = {};
+			headers[cfg.csrfHeader] = cfg.csrfHash;
+			$btn.data('enviando', true);
+			$.ajax({
+				url: cfg.endpointPrefix + encodeURIComponent($btn.attr('data-pautas-id')),
+				method: 'POST',
+				data: { acao: curtido ? 'descurtir' : 'curtir' },
+				headers: headers,
+				dataType: 'json'
+			}).done(function (retorno) {
+				if (retorno && retorno.status) {
+					atualizarBotaoCurtida($btn, !!retorno.curtido, parseInt(retorno.qtde_curtidas, 10) || 0);
+				} else {
+					popMessage('ATENÇÃO', (retorno && retorno.mensagem) || 'Não foi possível registrar a curtida.', TOAST_STATUS.DANGER);
+				}
+			}).fail(function (xhr) {
+				var msg = xhr.responseJSON && xhr.responseJSON.mensagem
+					? xhr.responseJSON.mensagem
+					: 'Não foi possível registrar a curtida.';
+				popMessage('ATENÇÃO', msg, TOAST_STATUS.DANGER);
+			}).always(function () {
+				$btn.data('enviando', false);
+			});
+		});
 	});
 </script>
 <?php endif; ?>

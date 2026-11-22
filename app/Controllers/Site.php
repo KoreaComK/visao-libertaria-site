@@ -137,8 +137,20 @@ class Site extends BaseController
 				$pautas->aplicarFiltroPorCategorias($ids);
 			}
 
+			$pautasPagina = $pautas->paginate($perPage, 'noticias');
+
+			$colaboradorLogado = $this->session->get('colaboradores');
+			if (is_array($colaboradorLogado) && isset($colaboradorLogado['id']) && $pautasPagina !== []) {
+				$curtidas = (new \App\Models\PautasCurtidasModel())
+					->idsCurtidosPorColaborador((int) $colaboradorLogado['id'], array_column($pautasPagina, 'id'));
+				foreach ($pautasPagina as &$pautaPagina) {
+					$pautaPagina['curtido_por_mim'] = isset($curtidas[(string) $pautaPagina['id']]);
+				}
+				unset($pautaPagina);
+			}
+
 			$data['pautasList'] = [
-				'pautas' => $pautas->paginate($perPage, 'noticias'),
+				'pautas' => $pautasPagina,
 				'pager'  => $pautas->pager,
 			];
 		}

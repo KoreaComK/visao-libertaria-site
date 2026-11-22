@@ -34,27 +34,56 @@ $fetchPriority = $indiceLista === 0 ? 'high' : null;
 				</ul>
 			</small>
 			<p class="card-text"><?= $dados['texto']; ?></p>
-			<a href="<?= $dados['link']; ?>" target="_blank" class="btn btn-outline-success btn-sm mb-1">Ler
-				Notícia</a>
-			<?php if (isset($_SESSION['colaboradores']['id'])):
-				$nComentarios = (int) ($dados['qtde_comentarios'] ?? 0);
-				$comentariosAria = $nComentarios === 1
-					? 'Comentários, 1 comentário'
-					: 'Comentários, ' . $nComentarios . ' comentários';
-				?>
-				<a href="" data-bs-titulo="<?= $dados['titulo']; ?>" data-bs-texto="<?= $dados['texto']; ?>"
-					data-bs-pautas-id="<?= $dados['id']; ?>" data-bs-imagem="<?= esc(url_imagem_pauta($dados['id'] ?? ''), 'attr'); ?>"
-					class="btn btn-outline-info btn-sm mb-1" data-bs-toggle="modal"
-					data-bs-target="#modalComentariosPauta"
-					aria-label="<?= esc($comentariosAria, 'attr'); ?>">Comentários (<?= $nComentarios; ?>)</a>
-				<a href="<?= site_url('colaboradores/artigos/cadastrar?pauta=' . $dados['id']); ?>"
-					class="btn btn-outline-primary btn-sm mb-1">Escrever artigo</a>
-			<?php endif; ?>
-			<?php if (isset($_SESSION['colaboradores']['id']) && (int) ($dados['colaboradores_id'] ?? 0) === (int) $_SESSION['colaboradores']['id']): ?>
-				<a href="<?= site_url('colaboradores/pautas/cadastrar/' . $dados['id']); ?>"
-					data-bs-pautas-id="<?= $dados['id']; ?>" data-bs-toggle="modal" data-bs-target="#modalSugerirPauta"
-					data-bs-titulo-modal="Alterar a pauta" class="btn btn-warning btn-sm mb-1">Editar</a>
-			<?php endif; ?>
+			<div class="d-flex flex-wrap align-items-stretch gap-1 mb-1">
+				<?php if (isset($_SESSION['colaboradores']['id'])):
+					$nCurtidas = (int) ($dados['qtde_curtidas'] ?? 0);
+					$curtido = ! empty($dados['curtido_por_mim']);
+					$ehAutorPauta = (int) ($dados['colaboradores_id'] ?? 0) === (int) $_SESSION['colaboradores']['id'];
+					if ($ehAutorPauta) {
+						$curtidaTooltip = 'Você não pode curtir a sua própria notícia';
+					} else {
+						$curtidaTooltip = $curtido ? 'Descurtir' : 'Curtir';
+					}
+					$nComentarios = (int) ($dados['qtde_comentarios'] ?? 0);
+					$comentariosAria = $nComentarios === 1
+						? 'Comentários, 1 comentário'
+						: 'Comentários, ' . $nComentarios . ' comentários';
+					?>
+					<span class="d-inline-flex vl-curtida-wrap" data-bs-toggle="tooltip" data-bs-placement="top"
+						title="<?= esc($curtidaTooltip, 'attr'); ?>">
+						<button type="button"
+							class="btn btn-outline-primary btn-sm d-inline-flex align-items-center vl-btn-curtir"
+							data-pautas-id="<?= esc($dados['id'], 'attr'); ?>"
+							aria-pressed="<?= $curtido ? 'true' : 'false'; ?>"
+							aria-label="<?= esc($curtidaTooltip . ', ' . $nCurtidas . ($nCurtidas === 1 ? ' curtida' : ' curtidas'), 'attr'); ?>"
+							<?= $ehAutorPauta ? 'disabled' : ''; ?>><i
+								class="bi <?= $curtido ? 'bi-heart-fill' : 'bi-heart'; ?> fs-4 lh-1"></i><span
+								class="ms-1 lh-1 vl-curtidas-qtde"><?= $nCurtidas; ?></span></button>
+					</span>
+					<span class="d-inline-flex" data-bs-toggle="tooltip" data-bs-placement="top" title="Comentários">
+						<a href="" data-bs-titulo="<?= $dados['titulo']; ?>" data-bs-texto="<?= $dados['texto']; ?>"
+							data-bs-pautas-id="<?= $dados['id']; ?>" data-bs-imagem="<?= esc(url_imagem_pauta($dados['id'] ?? ''), 'attr'); ?>"
+							class="btn btn-outline-info btn-sm d-inline-flex align-items-center" data-bs-toggle="modal"
+							data-bs-target="#modalComentariosPauta"
+							aria-label="<?= esc($comentariosAria, 'attr'); ?>"><i class="bi bi-chat-dots fs-4 lh-1"></i><span
+								class="ms-1 lh-1"><?= $nComentarios; ?></span></a>
+					</span>
+					<a href="<?= site_url('colaboradores/artigos/cadastrar?pauta=' . $dados['id']); ?>"
+						class="btn btn-outline-primary btn-sm d-inline-flex align-items-center"
+						data-bs-toggle="tooltip" data-bs-placement="top" title="Escrever artigo"
+						aria-label="Escrever artigo"><i class="bi bi-pencil-square fs-4 lh-1"></i></a>
+				<?php endif; ?>
+				<?php if (isset($_SESSION['colaboradores']['id']) && (int) ($dados['colaboradores_id'] ?? 0) === (int) $_SESSION['colaboradores']['id']): ?>
+					<a href="<?= site_url('colaboradores/pautas/cadastrar/' . $dados['id']); ?>"
+						data-bs-pautas-id="<?= $dados['id']; ?>" data-bs-toggle="modal" data-bs-target="#modalSugerirPauta"
+						data-bs-titulo-modal="Alterar a pauta"
+						class="btn btn-warning btn-sm d-inline-flex align-items-center">Editar</a>
+				<?php endif; ?>
+				<a href="<?= $dados['link']; ?>" target="_blank"
+					class="btn btn-outline-success btn-sm d-inline-flex align-items-center"
+					data-bs-toggle="tooltip" data-bs-placement="top" title="Ler Notícia"
+					aria-label="Ler Notícia"><i class="bi bi-newspaper fs-4 lh-1"></i></a>
+			</div>
 		</div>
 	</div>
 </div>

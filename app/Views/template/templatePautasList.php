@@ -43,10 +43,17 @@ $filtroCategoriasVazio = ! empty($filtroCategoriasVazio);
 							<?= $pauta['apelido']; ?>
 						</small>
 					<div class="d-flex flex-wrap gap-1 align-items-center">
+						<?php
+						$qcurt = (int) ($pauta['qtde_curtidas'] ?? 0);
+						$qc = (int) ($pauta['qtde_comentarios'] ?? 0);
+						?>
+						<span class="btn btn-outline-secondary btn-sm pe-none" tabindex="-1" aria-disabled="true">
+							<?= $qcurt ?> <?= $qcurt === 1 ? 'curtida' : 'curtidas'; ?>
+						</span>
 						<a data-bs-toggle="modal" data-bs-target="#modalComentariosPauta" class="btn btn-outline-success btn-sm"
 						data-bs-texto="<?= $pauta['texto']; ?>" data-bs-pautas-id="<?= $pauta['id']; ?>" data-bs-imagem="<?= $pauta['imagem']; ?>"
 							href="<?= site_url('colaboradores/pautas/detalhe/' . $pauta['id']); ?>"
-							target="_blank"><?php $qc = (int) ($pauta['qtde_comentarios'] ?? 0); ?><?= $qc ?> <?= $qc === 1 ? 'comentário' : 'comentários'; ?></a>
+							target="_blank"><?= $qc ?> <?= $qc === 1 ? 'comentário' : 'comentários'; ?></a>
 						<a class="btn btn-outline-info btn-sm" href="<?= esc($pauta['link'] ?? '', 'attr'); ?>" target="_blank" rel="noopener noreferrer">Ler notícia
 							original</a>
 					</div>

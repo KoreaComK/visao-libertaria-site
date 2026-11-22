@@ -70,11 +70,18 @@ class PautasModel extends Model
 	public function getReservadasParaPainelFechamento(): array
 	{
 		$query = $this->db->query(
-			'SELECT pautas.*, colaboradores.apelido AS apelido '
+			'SELECT pautas.*, colaboradores.apelido AS apelido, '
+			. 'COALESCE(curtidas_agg.qtde_curtidas, 0) AS qtde_curtidas '
 			. 'FROM pautas '
 			. 'INNER JOIN colaboradores ON pautas.colaboradores_id = colaboradores.id '
+			. 'LEFT JOIN ('
+			. 'SELECT pcu.pautas_id, COUNT(1) AS qtde_curtidas '
+			. 'FROM pautas_curtidas pcu '
+			. 'GROUP BY pcu.pautas_id'
+			. ') curtidas_agg ON curtidas_agg.pautas_id = pautas.id '
 			. 'WHERE pautas.reservado IS NOT NULL AND pautas.excluido IS NULL '
-			. 'ORDER BY pautas.tag_fechamento ASC, pautas.criado DESC'
+			. 'ORDER BY pautas.tag_fechamento ASC, '
+			. 'COALESCE(curtidas_agg.qtde_curtidas, 0) DESC, pautas.criado DESC'
 		);
 
 		return $query->getResultArray();
@@ -85,11 +92,13 @@ class PautasModel extends Model
 		$this->builder()
 			->select(
 				'pautas.*, colaboradores.apelido AS apelido, '
-				. 'COALESCE(comentarios_agg.qtde_comentarios, 0) AS qtde_comentarios',
+				. 'COALESCE(comentarios_agg.qtde_comentarios, 0) AS qtde_comentarios, '
+				. 'COALESCE(curtidas_agg.qtde_curtidas, 0) AS qtde_curtidas',
 				false
 			)
 			->join('colaboradores', 'pautas.colaboradores_id = colaboradores.id');
 		$this->aplicarJoinContagemComentarios();
+		$this->aplicarJoinContagemCurtidas();
 		$this->builder()->where('colaboradores.shadowban', 'N');
 		if ($redatores === true) {
 			$this->builder()->where('pautas.redator_colaboradores_id IS NOT NULL');
@@ -114,22 +123,31 @@ class PautasModel extends Model
 				->orLike('pautas.texto', $pesquisaEscapada)
 				->groupEnd();
 		}
-		$this->builder()->orderBy('pautas.criado', 'DESC');
+		$this->builder()
+			->orderBy('COALESCE(curtidas_agg.qtde_curtidas, 0)', 'DESC', false)
+			->orderBy('pautas.criado', 'DESC');
 		return $this;
 	}
 
 	public function getPautasPesquisa($pesquisa = NULL)
 	{
 		$this->builder()
-			->select('pautas.*, colaboradores.apelido AS apelido, pautas_fechadas.titulo AS nome_pauta_fechada,
-			COALESCE(comentarios_agg.qtde_comentarios, 0) AS qtde_comentarios')
+			->select(
+				'pautas.*, colaboradores.apelido AS apelido, pautas_fechadas.titulo AS nome_pauta_fechada, '
+				. 'COALESCE(comentarios_agg.qtde_comentarios, 0) AS qtde_comentarios, '
+				. 'COALESCE(curtidas_agg.qtde_curtidas, 0) AS qtde_curtidas',
+				false
+			)
 			->join('colaboradores', 'pautas.colaboradores_id = colaboradores.id')
 			->join('pautas_pautas_fechadas','pautas.id = pautas_pautas_fechadas.pautas_id','LEFT')
 			->join('pautas_fechadas','pautas_fechadas.id = pautas_pautas_fechadas.pautas_fechadas_id','LEFT');
 		$this->aplicarJoinContagemComentarios();
+		$this->aplicarJoinContagemCurtidas();
 		$this->builder()->where('pautas.redator_colaboradores_id IS NULL')
 			->where('colaboradores.shadowban', 'N');
-		$this->builder()->orderBy('pautas.criado', 'DESC');
+		$this->builder()
+			->orderBy('COALESCE(curtidas_agg.qtde_curtidas, 0)', 'DESC', false)
+			->orderBy('pautas.criado', 'DESC');
 		if($pesquisa !== NULL) {
 			$this->builder()->where("(pautas.link like '%$pesquisa%' or pautas.titulo like '%$pesquisa%' or pautas.texto like '%$pesquisa%')");
 			return $this->withDeleted();
@@ -211,13 +229,22 @@ class PautasModel extends Model
 		$this->builder()->join("({$subquery}) comentarios_agg", 'comentarios_agg.pautas_id = pautas.id', 'left', false);
 	}
 
+	private function aplicarJoinContagemCurtidas(): void
+	{
+		$subquery = $this->db->table('pautas_curtidas pcu')
+			->select('pcu.pautas_id, COUNT(1) AS qtde_curtidas', false)
+			->groupBy('pcu.pautas_id')
+			->getCompiledSelect();
+		$this->builder()->join("({$subquery}) curtidas_agg", 'curtidas_agg.pautas_id = pautas.id', 'left', false);
+	}
+
 	protected function cadastraHistoricoUsuarioInserir(array $dados)
 	{
 		return $this->cadastraHistoricoUsuario($dados, 'inserir');
 	}
 
 	/**
-	 * FK NO ACTION: na exclusão permanente, apaga pautas_categorias antes da pauta.
+	 * FK NO ACTION: na exclusão permanente, apaga pautas_categorias e pautas_curtidas antes da pauta.
 	 */
 	protected function desvincularCategoriasSeExclusaoPermanente(array $dados)
 	{
@@ -231,6 +258,7 @@ class PautasModel extends Model
 		}
 
 		(new PautasCategoriasModel())->deletePorPautas($ids);
+		(new PautasCurtidasModel())->deletePorPautas($ids);
 
 		return $dados;
 	}

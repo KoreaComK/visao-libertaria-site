@@ -336,9 +336,17 @@ class Pautas extends BaseController
 				if ($idPautasFechadas === false) {
 					return $retorno->retorno(false, 'Não foi possível gravar o fechamento. Tente novamente.', true);
 				}
+				$sujeitoFechamento = $this->session->get('colaboradores')['id'];
 				foreach ($pautas as $pauta) {
 					$pautasPautasFechadasModel->insert(array('pautas_fechadas_id' => $idPautasFechadas, 'pautas_id' => $pauta['id']));
 					$this->gravarPautas('delete', null, $pauta['id']);
+					$this->colaboradoresNotificacoes->cadastraNotificacao(
+						$sujeitoFechamento,
+						'escolheu',
+						'pautas',
+						'a pauta',
+						$pauta['id']
+					);
 				}
 
 				return $retorno->retorno(true, 'Fechamento da pauta feita com sucesso. Redirecionando para o fechamento...', true, [
@@ -499,6 +507,71 @@ class Pautas extends BaseController
 			];
 		}
 		return view('template/templatePautasFechadasList', $data);
+	}
+
+	public function curtir($idPauta = null)
+	{
+		$colaborador = $this->session->get('colaboradores');
+		if (! is_array($colaborador) || ! isset($colaborador['id'])) {
+			return $this->respostaCurtida(false, 'Faça login para curtir notícias.', 401);
+		}
+		if ($this->request->getMethod() !== 'POST') {
+			return $this->respostaCurtida(false, 'Método não permitido.', 405);
+		}
+
+		$idPauta = trim((string) $idPauta);
+		$pauta = $idPauta !== '' ? (new \App\Models\PautasModel())->find($idPauta) : null;
+		if (! is_array($pauta)) {
+			return $this->respostaCurtida(false, 'Notícia não encontrada.', 404);
+		}
+
+		$idColaborador = (int) $colaborador['id'];
+		if ((int) $pauta['colaboradores_id'] === $idColaborador) {
+			return $this->respostaCurtida(false, 'Você não pode curtir a sua própria notícia.', 403);
+		}
+
+		$acao = (string) $this->request->getPost('acao');
+		if ($acao !== 'curtir' && $acao !== 'descurtir') {
+			return $this->respostaCurtida(false, 'Ação inválida.', 400);
+		}
+
+		$pautasCurtidasModel = new \App\Models\PautasCurtidasModel();
+		if ($acao === 'curtir') {
+			$curtidaNova = $pautasCurtidasModel->curtir($idPauta, $idColaborador);
+			if ($curtidaNova) {
+				$this->colaboradoresNotificacoes->cadastraNotificacao($idColaborador, 'curtiu', 'pautas', 'a pauta', $idPauta);
+			}
+		} else {
+			$pautasCurtidasModel->descurtir($idPauta, $idColaborador);
+			$this->removerNotificacaoCurtida($idColaborador, $pauta);
+		}
+
+		return $this->respostaCurtida(true, $acao === 'curtir' ? 'Notícia curtida.' : 'Curtida removida.', 200, [
+			'curtido' => $pautasCurtidasModel->isCurtida($idPauta, $idColaborador),
+			'qtde_curtidas' => $pautasCurtidasModel->contagemPorPauta($idPauta),
+		]);
+	}
+
+	private function removerNotificacaoCurtida(int $idColaborador, array $pauta): void
+	{
+		(new \App\Models\ColaboradoresNotificacoesModel())
+			->where('sujeito_colaboradores_id', $idColaborador)
+			->where('colaboradores_id', $pauta['colaboradores_id'])
+			->where('acao', 'curtiu')
+			->where('objeto', 'pautas')
+			->where('id_objeto', $pauta['id'])
+			->delete();
+	}
+
+	private function respostaCurtida(bool $status, string $mensagem, int $codigo, array $extras = [])
+	{
+		return $this->response
+			->setStatusCode($codigo)
+			->setJSON(array_merge([
+				'status' => $status,
+				'mensagem' => $mensagem,
+				'parametros' => false,
+			], $extras));
 	}
 
 	public function comentarios($idPauta)

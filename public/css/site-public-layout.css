@@ -942,7 +942,8 @@
  */
 .vl-site-noticias .pautas-list > .card a.btn-outline-success,
 .vl-site-noticias .pautas-list > .card a.btn-outline-info,
-.vl-site-noticias .pautas-list > .card a.btn-outline-primary {
+.vl-site-noticias .pautas-list > .card a.btn-outline-primary,
+.vl-site-noticias .pautas-list > .card .vl-btn-curtir {
 	background-color: transparent;
 	color: var(--bs-warning);
 	border-color: var(--bs-warning);
@@ -953,7 +954,9 @@
 .vl-site-noticias .pautas-list > .card a.btn-outline-primary:hover,
 .vl-site-noticias .pautas-list > .card a.btn-outline-success:focus,
 .vl-site-noticias .pautas-list > .card a.btn-outline-info:focus,
-.vl-site-noticias .pautas-list > .card a.btn-outline-primary:focus {
+.vl-site-noticias .pautas-list > .card a.btn-outline-primary:focus,
+.vl-site-noticias .pautas-list > .card .vl-btn-curtir:hover,
+.vl-site-noticias .pautas-list > .card .vl-btn-curtir:focus {
 	background-color: rgba(var(--bs-warning-rgb), 0.14);
 	color: var(--bs-warning);
 	border-color: var(--bs-warning);
@@ -961,7 +964,8 @@
 
 .vl-site-noticias .pautas-list > .card a.btn-outline-success:active,
 .vl-site-noticias .pautas-list > .card a.btn-outline-info:active,
-.vl-site-noticias .pautas-list > .card a.btn-outline-primary:active {
+.vl-site-noticias .pautas-list > .card a.btn-outline-primary:active,
+.vl-site-noticias .pautas-list > .card .vl-btn-curtir:active {
 	background-color: rgba(var(--bs-warning-rgb), 0.22);
 	color: var(--bs-warning);
 	border-color: var(--bs-warning);

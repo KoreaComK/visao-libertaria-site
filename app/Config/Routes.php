@@ -77,6 +77,7 @@ $routes->group('colaboradores', ['namespace' => 'App\Controllers\Colaboradores',
     $routes->add('perfil/(:any)', 'Perfil::$1');
     $routes->add('artigos/(:any)', 'Artigos::$1');
     $routes->add('artigos/(:any)/(:any)', 'Artigos::$1/$2');
+    $routes->post('pautas/curtir/(:segment)', 'Pautas::curtir/$1', ['filter' => 'csrf']);
     $routes->add('pautas/(:any)', 'Pautas::$1');
     $routes->add('pautas/(:any)/(:any)', 'Pautas::$1/$2');
     $routes->add('admin/(:any)', 'Admin::$1');

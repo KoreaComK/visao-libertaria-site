@@ -8,6 +8,7 @@ use App\Libraries\CacheImagemPauta;
 use App\Models\ArtigosModel;
 use App\Models\ConfiguracaoModel;
 use App\Models\PautasCategoriasModel;
+use App\Models\PautasCurtidasModel;
 use App\Models\PautasModel;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
@@ -51,6 +52,7 @@ class LimparPautasAntigas extends BaseCommand
 				->whereIn('pautas_id', $idsPautasAntigas)
 				->delete();
 			(new PautasCategoriasModel())->deletePorPautas($idsPautasAntigas);
+			(new PautasCurtidasModel())->deletePorPautas($idsPautasAntigas);
 
 			$pautasExclusao = new PautasModel();
 			foreach ($idsPautasAntigas as $idPauta) {
