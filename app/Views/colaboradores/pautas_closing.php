@@ -69,6 +69,22 @@
 		</div>
 	</div>
 
+	<div class="card shadow-sm border-0 mb-4">
+		<div class="card-header py-3">
+			<h5 class="mb-0">Ordenação</h5>
+		</div>
+		<div class="card-body">
+			<div class="d-flex flex-wrap gap-2" id="filtro-ordenacao">
+				<button type="button" class="btn btn-primary btn-sm btn-ordenacao" data-ordenacao="curtidas">
+					Mais curtidas primeiro
+				</button>
+				<button type="button" class="btn btn-outline-primary btn-sm btn-ordenacao" data-ordenacao="recentes">
+					Mais recentes primeiro
+				</button>
+			</div>
+		</div>
+	</div>
+
 	<div class="row g-4">
 		<div class="col-12 col-lg-8">
 			<div class="card shadow-sm border-0" id="pautas-encontradas-listagem">
@@ -148,16 +164,27 @@
 
 	var categoriasModo = 'todas';
 	var categoriasIds = [];
+	var ordenacaoPautas = 'curtidas';
 
 	function dadosPesquisaPautas() {
 		var data = {
 			pesquisa: $('#pesquisa').val() || '',
-			categorias_modo: categoriasModo
+			categorias_modo: categoriasModo,
+			ordenacao: ordenacaoPautas
 		};
 		if (categoriasModo === 'ids' && categoriasIds.length > 0) {
 			data.categorias = categoriasIds.join(',');
 		}
 		return data;
+	}
+
+	function atualizarBotoesOrdenacao() {
+		$('.btn-ordenacao').each(function () {
+			var ativo = $(this).attr('data-ordenacao') === ordenacaoPautas;
+			$(this)
+				.toggleClass('btn-primary', ativo)
+				.toggleClass('btn-outline-primary', !ativo);
+		});
 	}
 
 	function idsTodasCategorias() {
@@ -242,6 +269,19 @@
 		carregarPautasListagem();
 	});
 
+	$(document).on('click', '.btn-ordenacao', function () {
+		var valor = $(this).attr('data-ordenacao');
+		if (valor !== 'curtidas' && valor !== 'recentes') {
+			return;
+		}
+		if (ordenacaoPautas === valor) {
+			return;
+		}
+		ordenacaoPautas = valor;
+		atualizarBotoesOrdenacao();
+		carregarPautasListagem();
+	});
+
 	$('#btn-categorias-todas').on('click', function () {
 		categoriasModo = 'todas';
 		categoriasIds = idsTodasCategorias();
@@ -293,6 +333,7 @@
 
 	$(document).ready(function () {
 		atualizarBotoesCategorias();
+		atualizarBotoesOrdenacao();
 		carregarPautasListagem();
 	});
 

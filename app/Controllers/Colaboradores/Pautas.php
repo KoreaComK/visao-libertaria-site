@@ -407,7 +407,10 @@ class Pautas extends BaseController
 					'pager' => null,
 				];
 			} else {
-				$pautas = $pautasModel->getPautasPesquisa($get['pesquisa']);
+				$ordenacao = (isset($get['ordenacao']) && $get['ordenacao'] === 'recentes')
+					? 'recentes'
+					: 'curtidas';
+				$pautas = $pautasModel->getPautasPesquisa($get['pesquisa'], $ordenacao);
 				if ($modo === 'ids') {
 					$pautas->aplicarFiltroPorCategorias($ids);
 				}

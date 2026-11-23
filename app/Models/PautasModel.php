@@ -129,7 +129,7 @@ class PautasModel extends Model
 		return $this;
 	}
 
-	public function getPautasPesquisa($pesquisa = NULL)
+	public function getPautasPesquisa($pesquisa = NULL, string $ordenacao = 'curtidas')
 	{
 		$this->builder()
 			->select(
@@ -145,9 +145,13 @@ class PautasModel extends Model
 		$this->aplicarJoinContagemCurtidas();
 		$this->builder()->where('pautas.redator_colaboradores_id IS NULL')
 			->where('colaboradores.shadowban', 'N');
-		$this->builder()
-			->orderBy('COALESCE(curtidas_agg.qtde_curtidas, 0)', 'DESC', false)
-			->orderBy('pautas.criado', 'DESC');
+		if ($ordenacao === 'recentes') {
+			$this->builder()->orderBy('pautas.criado', 'DESC');
+		} else {
+			$this->builder()
+				->orderBy('COALESCE(curtidas_agg.qtde_curtidas, 0)', 'DESC', false)
+				->orderBy('pautas.criado', 'DESC');
+		}
 		if($pesquisa !== NULL) {
 			$this->builder()->where("(pautas.link like '%$pesquisa%' or pautas.titulo like '%$pesquisa%' or pautas.texto like '%$pesquisa%')");
 			return $this->withDeleted();
