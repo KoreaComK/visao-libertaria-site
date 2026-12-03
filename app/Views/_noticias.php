@@ -69,24 +69,47 @@
 								</div>
 							</form>
 
-							<div class="vl-noticias-categorias mt-4 pt-3 border-top border-secondary">
-								<p class="form-label mb-2">Categorias</p>
-								<div class="d-flex flex-wrap gap-2 mb-3">
-									<button type="button" class="btn btn-sm vl-noticias-chip is-active" id="btn-categorias-todas">Todas as categorias</button>
-									<button type="button" class="btn btn-sm vl-noticias-chip" id="btn-categorias-limpar">Limpar todas as categorias</button>
-								</div>
-								<?php if (! empty($categoriasAtivas)): ?>
-									<div class="d-flex flex-wrap gap-2" id="filtro-categorias-chips">
-										<?php foreach ($categoriasAtivas as $categoria): ?>
-											<button type="button" class="btn btn-sm vl-noticias-chip btn-filtro-categoria is-active"
-												data-id="<?= (int) $categoria['id']; ?>">
-												<?= esc($categoria['nome']); ?>
-											</button>
-										<?php endforeach; ?>
+							<div class="vl-noticias-filtros-avancados mt-4 pt-3 border-top border-secondary">
+								<button type="button" class="btn btn-link btn-sm text-decoration-none text-white-50 px-0 vl-noticias-filtros-toggle"
+									id="btn-filtros-avancados"
+									data-bs-toggle="collapse" data-bs-target="#collapse-filtros-noticias"
+									aria-expanded="false" aria-controls="collapse-filtros-noticias">
+									<span>Categorias e ordenação</span>
+									<i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
+								</button>
+								<div class="collapse" id="collapse-filtros-noticias">
+									<div class="vl-noticias-categorias mt-3">
+										<p class="form-label mb-2">Categorias</p>
+										<div class="d-flex flex-wrap gap-2 mb-3">
+											<button type="button" class="btn btn-sm vl-noticias-chip is-active" id="btn-categorias-todas">Todas as categorias</button>
+											<button type="button" class="btn btn-sm vl-noticias-chip" id="btn-categorias-limpar">Limpar todas as categorias</button>
+										</div>
+										<?php if (! empty($categoriasAtivas)): ?>
+											<div class="d-flex flex-wrap gap-2" id="filtro-categorias-chips">
+												<?php foreach ($categoriasAtivas as $categoria): ?>
+													<button type="button" class="btn btn-sm vl-noticias-chip btn-filtro-categoria is-active"
+														data-id="<?= (int) $categoria['id']; ?>">
+														<?= esc($categoria['nome']); ?>
+													</button>
+												<?php endforeach; ?>
+											</div>
+										<?php else: ?>
+											<p class="text-white-50 small mb-0">Nenhuma categoria ativa cadastrada.</p>
+										<?php endif; ?>
 									</div>
-								<?php else: ?>
-									<p class="text-white-50 small mb-0">Nenhuma categoria ativa cadastrada.</p>
-								<?php endif; ?>
+
+									<div class="vl-noticias-ordenacao mt-4 pt-3 border-top border-secondary">
+										<p class="form-label mb-2">Ordenação</p>
+										<div class="d-flex flex-wrap gap-2" id="filtro-ordenacao">
+											<button type="button" class="btn btn-sm vl-noticias-chip btn-ordenacao is-active" data-ordenacao="curtidas">
+												Mais relevantes
+											</button>
+											<button type="button" class="btn btn-sm vl-noticias-chip btn-ordenacao" data-ordenacao="recentes">
+												Mais recentes
+											</button>
+										</div>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
@@ -291,6 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	var lastFetchedKey = null;
 	var categoriasModo = 'todas';
 	var categoriasIds = [];
+	var ordenacaoNoticias = 'curtidas';
 
 	function destroyNoticiasListWidgets($wrap) {
 		var $grid = $wrap.find('.pautas-list');
@@ -383,11 +407,18 @@ document.addEventListener('DOMContentLoaded', function () {
 		});
 	}
 
+	function atualizarBotoesOrdenacao() {
+		$('.btn-ordenacao').each(function () {
+			$(this).toggleClass('is-active', $(this).attr('data-ordenacao') === ordenacaoNoticias);
+		});
+	}
+
 	function dadosFiltroNoticias(term) {
 		var t = term == null ? '' : String(term).trim();
 		var data = {
 			pesquisa: t,
-			categorias_modo: categoriasModo
+			categorias_modo: categoriasModo,
+			ordenacao: ordenacaoNoticias
 		};
 		if (categoriasModo === 'ids' && categoriasIds.length > 0) {
 			data.categorias = categoriasIds.slice().sort(function (a, b) { return a - b; }).join(',');
@@ -397,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function chaveFiltro(term) {
 		var d = dadosFiltroNoticias(term);
-		return [d.pesquisa || '', d.categorias_modo || 'todas', d.categorias || ''].join('|');
+		return [d.pesquisa || '', d.categorias_modo || 'todas', d.categorias || '', d.ordenacao || 'curtidas'].join('|');
 	}
 
 	function syncUrlFiltros(term) {
@@ -418,6 +449,11 @@ document.addEventListener('DOMContentLoaded', function () {
 		} else {
 			u.searchParams.delete('categorias_modo');
 			u.searchParams.delete('categorias');
+		}
+		if (d.ordenacao && d.ordenacao !== 'curtidas') {
+			u.searchParams.set('ordenacao', d.ordenacao);
+		} else {
+			u.searchParams.delete('ordenacao');
 		}
 		u.searchParams.delete('page_noticias');
 		u.searchParams.delete('partial');
@@ -447,6 +483,9 @@ document.addEventListener('DOMContentLoaded', function () {
 		params.set('categorias_modo', d.categorias_modo);
 		if (d.categorias) {
 			params.set('categorias', d.categorias);
+		}
+		if (d.ordenacao && d.ordenacao !== 'curtidas') {
+			params.set('ordenacao', d.ordenacao);
 		}
 		params.set('partial', '1');
 		var url = listUrl + (listUrl.indexOf('?') >= 0 ? '&' : '?') + params.toString();
@@ -517,12 +556,44 @@ document.addEventListener('DOMContentLoaded', function () {
 		atualizarBotoesCategorias();
 	}
 
+	function restaurarOrdenacaoDaUrl() {
+		var u = new URL(window.location.href);
+		var valor = u.searchParams.get('ordenacao') || 'curtidas';
+		ordenacaoNoticias = valor === 'recentes' ? 'recentes' : 'curtidas';
+		atualizarBotoesOrdenacao();
+	}
+
+	function filtrosAvancadosAtivosNaUrl() {
+		var u = new URL(window.location.href);
+		var modo = u.searchParams.get('categorias_modo') || 'todas';
+		var ordenacao = u.searchParams.get('ordenacao') || 'curtidas';
+		return (modo !== 'todas') || (ordenacao === 'recentes');
+	}
+
+	function abrirFiltrosAvancadosSeNecessario() {
+		var collapseEl = document.getElementById('collapse-filtros-noticias');
+		if (!collapseEl || !filtrosAvancadosAtivosNaUrl()) {
+			return;
+		}
+		if (window.bootstrap && bootstrap.Collapse) {
+			bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false }).show();
+		} else {
+			collapseEl.classList.add('show');
+			var btn = document.getElementById('btn-filtros-avancados');
+			if (btn) {
+				btn.setAttribute('aria-expanded', 'true');
+			}
+		}
+	}
+
 	$(document).ready(function () {
 		var $root = $('#vl-noticias-list-root');
 		if (!$root.length) {
 			return;
 		}
 		restaurarCategoriasDaUrl();
+		restaurarOrdenacaoDaUrl();
+		abrirFiltrosAvancadosSeNecessario();
 		initNoticiasMasonryIn($root);
 
 		if (typeof fetch !== 'function') {
@@ -547,10 +618,27 @@ document.addEventListener('DOMContentLoaded', function () {
 			$('#pesquisa').val('');
 			categoriasModo = 'todas';
 			categoriasIds = idsTodasCategorias();
+			ordenacaoNoticias = 'curtidas';
 			atualizarBotoesCategorias();
+			atualizarBotoesOrdenacao();
 			clearTimeout(debounceTimer);
 			debounceTimer = null;
 			fetchNoticiasList('', true);
+		});
+
+		$(document).on('click', '.btn-ordenacao', function () {
+			var valor = $(this).attr('data-ordenacao');
+			if (valor !== 'curtidas' && valor !== 'recentes') {
+				return;
+			}
+			if (ordenacaoNoticias === valor) {
+				return;
+			}
+			ordenacaoNoticias = valor;
+			atualizarBotoesOrdenacao();
+			clearTimeout(debounceTimer);
+			debounceTimer = null;
+			fetchNoticiasList($('#pesquisa').val(), true);
 		});
 
 		$('#btn-categorias-todas').on('click', function () {

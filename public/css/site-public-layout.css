@@ -496,6 +496,13 @@
 			pointer-events: auto;
 		}
 
+		/* Evita o botão cobrir Cancelar/Enviar dos modais (ex.: sugerir pauta) */
+		body.modal-open #back-to-top-btn {
+			opacity: 0 !important;
+			visibility: hidden !important;
+			pointer-events: none !important;
+		}
+
 		#back-to-top-btn:hover,
 		#back-to-top-btn:focus-visible {
 			background: #fff;
@@ -818,6 +825,22 @@
 	box-sizing: border-box;
 }
 
+/* Colapsável de categorias/ordenação no filtro de notícias */
+.vl-site-noticias .vl-noticias-filtros-toggle {
+	font-weight: 500;
+}
+.vl-site-noticias .vl-noticias-filtros-toggle .bi-chevron-down {
+	display: inline-block;
+	transition: transform 0.2s ease;
+}
+.vl-site-noticias .vl-noticias-filtros-toggle[aria-expanded="true"] .bi-chevron-down {
+	transform: rotate(180deg);
+}
+.vl-site-noticias .vl-noticias-filtros-toggle:hover,
+.vl-site-noticias .vl-noticias-filtros-toggle:focus {
+	color: #fff !important;
+}
+
 /* Chips de categorias no filtro de notícias */
 .vl-site-noticias .vl-noticias-categorias .form-label {
 	margin-bottom: 0.25rem;
@@ -983,6 +1006,11 @@
 }
 
 /* Modais de pauta na página pública /site/noticias (fora de .vl-site-noticias no DOM) */
+/* Acima do back-to-top (z-index 10050) e da navbar fixa */
+.vl-noticias-pauta-modal {
+	z-index: 10500;
+}
+
 .vl-noticias-pauta-modal .modal-content {
 	background-color: #1e1e1e;
 	color: #ececec;

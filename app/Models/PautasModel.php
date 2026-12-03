@@ -87,7 +87,7 @@ class PautasModel extends Model
 		return $query->getResultArray();
 	}
 
-	public function getPautas($reservado = false, $excluido = false, $redatores = false, $pesquisa = NULL)
+	public function getPautas($reservado = false, $excluido = false, $redatores = false, $pesquisa = NULL, string $ordenacao = 'curtidas')
 	{
 		$this->builder()
 			->select(
@@ -123,9 +123,13 @@ class PautasModel extends Model
 				->orLike('pautas.texto', $pesquisaEscapada)
 				->groupEnd();
 		}
-		$this->builder()
-			->orderBy('COALESCE(curtidas_agg.qtde_curtidas, 0)', 'DESC', false)
-			->orderBy('pautas.criado', 'DESC');
+		if ($ordenacao === 'recentes') {
+			$this->builder()->orderBy('pautas.criado', 'DESC');
+		} else {
+			$this->builder()
+				->orderBy('COALESCE(curtidas_agg.qtde_curtidas, 0)', 'DESC', false)
+				->orderBy('pautas.criado', 'DESC');
+		}
 		return $this;
 	}
 

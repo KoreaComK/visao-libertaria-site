@@ -34,7 +34,11 @@ $urlPerfilCarteira = site_url('colaboradores/perfil') . '#painel-perfil';
 				return;
 			}
 
-			bootstrap.Tab.getOrCreateInstance(tabPerfil).show();
+			if (typeof window.abrirAbaConfiguracao === 'function') {
+				window.abrirAbaConfiguracao('tab-perfil');
+			} else {
+				bootstrap.Tab.getOrCreateInstance(tabPerfil).show();
+			}
 			var campo = document.getElementById('carteira');
 			if (campo) {
 				campo.focus();

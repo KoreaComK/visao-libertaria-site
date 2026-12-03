@@ -18,7 +18,7 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 <div class="container mb-3">
 	<div class="main-body">
 		<div class="row">
-			<div class="col-lg-4">
+			<div class="col-lg-4 pt-3">
 				<div class="card mb-3">
 					<div class="card-body">
 						<div class="d-flex flex-column align-items-center text-center">
@@ -49,86 +49,94 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 								<a href="<?= site_url('site/colaborador/' . rawurlencode($colaboradores['apelido'])); ?>">Pautas utilizadas</a>
 							</li>
 						</ul>
+						<hr class="my-4">
+						<ul class="list-group list-group-flush">
+							<li class="list-group-item px-0">
+								<a href="#painel-configuracao" id="link-configuracao">Configuração</a>
+							</li>
+						</ul>
 					</div>
 				</div>
 			</div>
 
-			<div class="col-lg-8">
-				<ul class="nav nav-tabs mb-3" id="perfil-tabs" role="tablist">
-					<li class="nav-item" role="presentation">
-						<button class="nav-link active" id="tab-recados" data-bs-toggle="tab"
-							data-bs-target="#painel-recados" type="button" role="tab"
-							aria-controls="painel-recados" aria-selected="true">
-							Recados<?php if (($recados_nao_lidos ?? 0) > 0): ?>
-								<span class="badge bg-danger ms-1" id="badge-recados-nao-lidos"><?= (int) $recados_nao_lidos; ?></span>
-							<?php endif; ?>
-						</button>
-					</li>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="tab-contribuicoes" data-bs-toggle="tab"
-							data-bs-target="#painel-contribuicoes" type="button" role="tab"
-							aria-controls="painel-contribuicoes" aria-selected="false">Contribuições</button>
-					</li>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="tab-pagamentos" data-bs-toggle="tab"
-							data-bs-target="#painel-pagamentos" type="button" role="tab"
-							aria-controls="painel-pagamentos" aria-selected="false">Pagamentos</button>
-					</li>
-					<?php if (!empty($eh_contratado)): ?>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="tab-remuneracao" type="button" role="tab"
-							<?php if ($temCarteira): ?>
-							data-bs-toggle="tab" data-bs-target="#painel-remuneracao"
-							<?php endif; ?>
-							aria-controls="painel-remuneracao" aria-selected="false">Remuneração</button>
-					</li>
-					<?php endif; ?>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="tab-perfil" data-bs-toggle="tab"
-							data-bs-target="#painel-perfil" type="button" role="tab"
-							aria-controls="painel-perfil" aria-selected="false">Perfil</button>
-					</li>
-					<li class="nav-item" role="presentation">
-						<button class="nav-link" id="tab-seguranca" data-bs-toggle="tab"
-							data-bs-target="#painel-seguranca" type="button" role="tab"
-							aria-controls="painel-seguranca" aria-selected="false">Segurança</button>
-					</li>
-				</ul>
-
-				<div class="tab-content" id="perfil-tabs-content">
-					<div class="tab-pane fade show active" id="painel-recados" role="tabpanel"
-						aria-labelledby="tab-recados" tabindex="0">
-						<div class="card mb-3">
-							<div class="card-body">
-								<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-									<h5 class="mb-0">Recados</h5>
-									<?php if (($recados_nao_lidos ?? 0) > 0): ?>
-										<button type="button" class="btn btn-outline-primary btn-sm" id="btn-marcar-recados-lidos">
-											Marcar todos como lidos
-										</button>
+			<div class="col-lg-8 pt-3">
+				<div id="painel-recados">
+					<div class="card mb-3">
+						<div class="card-body">
+							<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+								<h5 class="mb-0">
+									Recados<?php if (($recados_nao_lidos ?? 0) > 0): ?>
+										<span class="badge bg-danger ms-1" id="badge-recados-nao-lidos"><?= (int) $recados_nao_lidos; ?></span>
 									<?php endif; ?>
-								</div>
-								<div id="lista-recados"
-									data-offset="<?= (int) ($recados_offset ?? 0); ?>"
-									data-tem-mais="<?= !empty($recados_tem_mais) ? '1' : '0'; ?>">
-									<?php if ($notificacoes !== false && !empty($notificacoes)): ?>
-										<?= view('colaboradores/perfil_recados_itens', [
-											'notificacoes' => $notificacoes,
-											'colaboradores' => $colaboradores,
-											'idx_inicio' => 0,
-										]); ?>
-									<?php else: ?>
-										<p class="text-center text-muted mb-0" id="recados-vazio">Não há recados para o seu usuário.</p>
-									<?php endif; ?>
-								</div>
-								<div id="recados-sentinel" class="py-2 text-center<?= empty($recados_tem_mais) ? ' d-none' : ''; ?>">
-									<span class="small text-muted" id="recados-loading" style="display:none;">Carregando mais recados…</span>
-								</div>
+								</h5>
+								<?php if (($recados_nao_lidos ?? 0) > 0): ?>
+									<button type="button" class="btn btn-outline-primary btn-sm" id="btn-marcar-recados-lidos">
+										Marcar todos como lidos
+									</button>
+								<?php endif; ?>
+							</div>
+							<div id="lista-recados"
+								data-offset="<?= (int) ($recados_offset ?? 0); ?>"
+								data-tem-mais="<?= !empty($recados_tem_mais) ? '1' : '0'; ?>">
+								<?php if ($notificacoes !== false && !empty($notificacoes)): ?>
+									<?= view('colaboradores/perfil_recados_itens', [
+										'notificacoes' => $notificacoes,
+										'colaboradores' => $colaboradores,
+										'idx_inicio' => 0,
+									]); ?>
+								<?php else: ?>
+									<p class="text-center text-muted mb-0" id="recados-vazio">Não há recados para o seu usuário.</p>
+								<?php endif; ?>
+							</div>
+							<div id="recados-sentinel" class="py-2 text-center<?= empty($recados_tem_mais) ? ' d-none' : ''; ?>">
+								<span class="small text-muted" id="recados-loading" style="display:none;">Carregando mais recados…</span>
 							</div>
 						</div>
 					</div>
+				</div>
 
-					<div class="tab-pane fade" id="painel-contribuicoes" role="tabpanel"
+				<div id="painel-configuracao" class="d-none">
+					<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+						<h5 class="mb-0">Configuração</h5>
+						<button type="button" class="btn-close" id="btn-fechar-configuracao"
+							aria-label="Fechar configuração"
+							data-bs-toggle="tooltip" data-bs-placement="left"
+							title="Fechar configuração"></button>
+					</div>
+						<ul class="nav nav-pills flex-wrap gap-1 mb-3" id="config-tabs" role="tablist">
+							<li class="nav-item" role="presentation">
+								<button class="nav-link active" id="tab-contribuicoes" data-bs-toggle="tab"
+									data-bs-target="#painel-contribuicoes" type="button" role="tab"
+									aria-controls="painel-contribuicoes" aria-selected="true">Contribuições</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link" id="tab-pagamentos" data-bs-toggle="tab"
+									data-bs-target="#painel-pagamentos" type="button" role="tab"
+									aria-controls="painel-pagamentos" aria-selected="false">Pagamentos</button>
+							</li>
+							<?php if (!empty($eh_contratado)): ?>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link" id="tab-remuneracao" type="button" role="tab"
+									<?php if ($temCarteira): ?>
+									data-bs-toggle="tab" data-bs-target="#painel-remuneracao"
+									<?php endif; ?>
+									aria-controls="painel-remuneracao" aria-selected="false">Remuneração</button>
+							</li>
+							<?php endif; ?>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link" id="tab-perfil" data-bs-toggle="tab"
+									data-bs-target="#painel-perfil" type="button" role="tab"
+									aria-controls="painel-perfil" aria-selected="false">Perfil</button>
+							</li>
+							<li class="nav-item" role="presentation">
+								<button class="nav-link" id="tab-seguranca" data-bs-toggle="tab"
+									data-bs-target="#painel-seguranca" type="button" role="tab"
+									aria-controls="painel-seguranca" aria-selected="false">Segurança</button>
+							</li>
+						</ul>
+
+						<div class="tab-content" id="config-tabs-content">
+					<div class="tab-pane fade show active" id="painel-contribuicoes" role="tabpanel"
 						aria-labelledby="tab-contribuicoes" tabindex="0">
 						<div class="card mb-3">
 							<div class="card-body">
@@ -629,6 +637,7 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 							</div>
 						</div>
 					</div>
+						</div>
 				</div>
 			</div>
 		</div>
@@ -707,6 +716,52 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 
 	var temCarteira = <?= $temCarteira ? 'true' : 'false' ?>;
 
+	function mostrarAbaBootstrap(tabId) {
+		var tabEl = document.getElementById(tabId);
+		if (tabEl && window.bootstrap && bootstrap.Tab) {
+			bootstrap.Tab.getOrCreateInstance(tabEl).show();
+			return true;
+		}
+		return false;
+	}
+
+	function mostrarAreaRecados() {
+		$('#painel-configuracao').addClass('d-none');
+		$('#painel-recados').removeClass('d-none');
+		$('#link-configuracao').removeClass('fw-semibold');
+	}
+
+	function abrirAbaConfiguracao(subTabId) {
+		$('#painel-recados').addClass('d-none');
+		$('#painel-configuracao').removeClass('d-none');
+		$('#link-configuracao').addClass('fw-semibold');
+		if (subTabId) {
+			mostrarAbaBootstrap(subTabId);
+		}
+	}
+	window.abrirAbaConfiguracao = abrirAbaConfiguracao;
+
+	$('#link-configuracao').on('click', function (e) {
+		e.preventDefault();
+		abrirAbaConfiguracao('tab-contribuicoes');
+	});
+
+	var btnFecharConfig = document.getElementById('btn-fechar-configuracao');
+	if (btnFecharConfig && window.bootstrap && bootstrap.Tooltip) {
+		bootstrap.Tooltip.getOrCreateInstance(btnFecharConfig);
+	}
+
+	$('#btn-fechar-configuracao').on('click', function () {
+		var tip = bootstrap.Tooltip.getInstance(this);
+		if (tip) {
+			tip.hide();
+		}
+		mostrarAreaRecados();
+		if (window.history && history.replaceState) {
+			history.replaceState(null, '', window.location.pathname + window.location.search);
+		}
+	});
+
 	function aplicarTravaRemuneracao() {
 		var $tab = $('#tab-remuneracao');
 		if (!$tab.length) {
@@ -736,10 +791,7 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 		temCarteira = !!cadastrada;
 		aplicarTravaRemuneracao();
 		if (!temCarteira && $('#painel-remuneracao').hasClass('active')) {
-			var tabPerfil = document.getElementById('tab-perfil');
-			if (tabPerfil && window.bootstrap && bootstrap.Tab) {
-				bootstrap.Tab.getOrCreateInstance(tabPerfil).show();
-			}
+			abrirAbaConfiguracao('tab-perfil');
 		}
 	}
 
@@ -823,7 +875,7 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 			if (!recadosTemMais || recadosCarregando) {
 				return;
 			}
-			if (!$('#painel-recados').hasClass('active') && !$('#painel-recados').hasClass('show')) {
+			if ($('#painel-recados').hasClass('d-none')) {
 				return;
 			}
 
@@ -1114,10 +1166,7 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 				if (!temCarteira && typeof mostrarModalCarteiraAusente === 'function') {
 					mostrarModalCarteiraAusente();
 				} else if (temCarteira) {
-					var tabRemuneracao = document.getElementById('tab-remuneracao');
-					if (tabRemuneracao && window.bootstrap && bootstrap.Tab) {
-						bootstrap.Tab.getOrCreateInstance(tabRemuneracao).show();
-					}
+					abrirAbaConfiguracao('tab-remuneracao');
 				}
 			}
 
@@ -1180,10 +1229,7 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 		});
 
 		if (window.location.hash === '#painel-perfil') {
-			var tabPerfil = document.getElementById('tab-perfil');
-			if (tabPerfil && window.bootstrap && bootstrap.Tab) {
-				bootstrap.Tab.getOrCreateInstance(tabPerfil).show();
-			}
+			abrirAbaConfiguracao('tab-perfil');
 			var campoCarteira = document.getElementById('carteira');
 			if (campoCarteira) {
 				campoCarteira.focus();
