@@ -36,11 +36,13 @@ class PautasModel extends Model
 
 	public function isPautaCadastrada($link, $id = null)
 	{
-		$where = '';
+		$sql = 'SELECT count(1) as contador FROM pautas WHERE link = ?';
+		$params = [$link];
 		if ($id !== null && $id !== '') {
-			$where = " AND id <> '" . $this->db->escapeString((string) $id) . "'";
+			$sql .= ' AND id <> ?';
+			$params[] = (string) $id;
 		}
-		$query = $this->db->query("SELECT count(1) as contador FROM pautas WHERE link = '" . $this->db->escapeString($link) . "' $where");
+		$query = $this->db->query($sql, $params);
 		return $query->getResultArray()[0]['contador'];
 	}
 
@@ -156,8 +158,13 @@ class PautasModel extends Model
 				->orderBy('COALESCE(curtidas_agg.qtde_curtidas, 0)', 'DESC', false)
 				->orderBy('pautas.criado', 'DESC');
 		}
-		if($pesquisa !== NULL) {
-			$this->builder()->where("(pautas.link like '%$pesquisa%' or pautas.titulo like '%$pesquisa%' or pautas.texto like '%$pesquisa%')");
+		if ($pesquisa !== NULL && $pesquisa !== '') {
+			$pesquisaEscapada = $this->db->escapeLikeString($pesquisa);
+			$this->builder()->groupStart()
+				->like('pautas.link', $pesquisaEscapada)
+				->orLike('pautas.titulo', $pesquisaEscapada)
+				->orLike('pautas.texto', $pesquisaEscapada)
+				->groupEnd();
 			return $this->withDeleted();
 		}
 		return $this;
@@ -195,7 +202,10 @@ class PautasModel extends Model
 
 	public function getPautasPorUsuario($data, $usuario)
 	{
-		$query = $this->db->query("SELECT count(1) as contador FROM pautas WHERE colaboradores_id = $usuario AND criado >= '$data'");
+		$query = $this->db->query(
+			'SELECT count(1) as contador FROM pautas WHERE colaboradores_id = ? AND criado >= ?',
+			[(int) $usuario, $data]
+		);
 		return $query->getResult('array');
 	}
 

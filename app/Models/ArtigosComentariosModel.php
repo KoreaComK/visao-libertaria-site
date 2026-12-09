@@ -40,24 +40,26 @@ class ArtigosComentariosModel extends Model
 
 	public function getComentarios($idArtigo)
 	{
-		$query = $this->db->query("
+		$sql = <<<'SQL'
 		SELECT
 			A.*,
 			B.apelido AS apelido,
 			B.avatar AS avatar
 		FROM
 			artigos_comentarios A
-		INNER JOIN 
+		INNER JOIN
 			colaboradores B
-		ON 
+		ON
 			A.colaboradores_id = B.id
 		WHERE
 			A.excluido IS NULL
 		AND
-			A.artigos_id = '$idArtigo'
+			A.artigos_id = ?
 		ORDER BY
 			A.criado DESC
-		");
+		SQL;
+
+		$query = $this->db->query($sql, [$idArtigo]);
 		return $query->getResult('array');
 	}
 

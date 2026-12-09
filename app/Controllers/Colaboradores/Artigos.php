@@ -873,10 +873,20 @@ class Artigos extends BaseController
 				$artigosModel->where('artigos.tipo_artigo', $get['tipo']);
 			}
 
-			if (!is_null($get['colaborador']) && !empty($get['colaborador']) && $get['colaborador'] != '') {
-				if (!is_null($get['fase_producao_colaborador']) && !empty($get['fase_producao_colaborador']) && $get['fase_producao_colaborador'] != '') {
-					$artigosModel->like($get['fase_producao_colaborador'] . '.apelido', $get['colaborador']);
-				}
+			$aliasesColaborador = [
+				'A' => 'A.apelido',
+				'B' => 'B.apelido',
+				'C' => 'C.apelido',
+				'D' => 'D.apelido',
+				'E' => 'E.apelido',
+				'F' => 'F.apelido',
+				'G' => 'G.apelido',
+				'H' => 'H.apelido',
+			];
+			$colaboradorFiltro = $get['colaborador'] ?? '';
+			$aliasFiltro = $get['fase_producao_colaborador'] ?? '';
+			if ($colaboradorFiltro !== '' && isset($aliasesColaborador[$aliasFiltro])) {
+				$artigosModel->like($aliasesColaborador[$aliasFiltro], $colaboradorFiltro);
 			}
 
 			if (isset($get['descartado']) && $get['descartado'] == 'S') {

@@ -41,41 +41,52 @@ class ColaboradoresAtribuicoesModel extends Model
 
 	public function getAtribuicoesColaborador($id = null)
 	{
-		if ($id == null) {
+		$id = (int) $id;
+		if ($id <= 0) {
 			return null;
 		}
-		$query = $this->db->query("SELECT * FROM colaboradores_atribuicoes WHERE colaboradores_id = $id");
+		$query = $this->db->query(
+			'SELECT * FROM colaboradores_atribuicoes WHERE colaboradores_id = ?',
+			[$id]
+		);
 		return $query->getResult('array');
 	}
-	public function getNomeAtribuicoesColaborador($id = null,$mostraAdmin = true)
+	public function getNomeAtribuicoesColaborador($id = null, $mostraAdmin = true)
 	{
-		if ($id == null) {
+		$id = (int) $id;
+		if ($id <= 0) {
 			return null;
 		}
-		$sql = '';
-		if($mostraAdmin === false) {
-			$sql = ' AND atribuicoes.id NOT IN (7,8,9,10,11)';
-		}
-		$query = $this->db->query("
-			SELECT 
+		$sql = '
+			SELECT
 				atribuicoes.id AS id,
 				atribuicoes.nome AS nome,
 				atribuicoes.cor AS cor
-			FROM 
-				colaboradores_atribuicoes 
+			FROM
+				colaboradores_atribuicoes
 			INNER JOIN
 				atribuicoes
 			ON
 				colaboradores_atribuicoes.atribuicoes_id = atribuicoes.id
 			WHERE
-				colaboradores_id = $id $sql");
+				colaboradores_id = ?';
+		if ($mostraAdmin === false) {
+			$sql .= ' AND atribuicoes.id NOT IN (7,8,9,10,11)';
+		}
+		$query = $this->db->query($sql, [$id]);
 		return $query->getResult('array');
 	}
 
 	public function deletarAtribuicoesColaborador($idColaborador)
 	{
-		$query = $this->db->query("DELETE FROM colaboradores_atribuicoes WHERE colaboradores_id = $idColaborador");
-		return $query;
+		$idColaborador = (int) $idColaborador;
+		if ($idColaborador <= 0) {
+			return false;
+		}
+		return $this->db->query(
+			'DELETE FROM colaboradores_atribuicoes WHERE colaboradores_id = ?',
+			[$idColaborador]
+		);
 	}
 
 	protected function cadastraHistoricoUsuarioInserir(array $dados) {

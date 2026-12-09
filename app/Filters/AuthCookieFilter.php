@@ -54,8 +54,10 @@ class AuthCookieFilter implements FilterInterface
 		}
 
 		$colaboradoresModel = new ColaboradoresModel();
-		$colaboradoresModel->where("'" . $hashDecriptado . "' = MD5(CONCAT(email,senha))");
-		$colaborador = $colaboradoresModel->get()->getResultArray();
+		$colaborador = $colaboradoresModel->db->query(
+			'SELECT * FROM colaboradores WHERE MD5(CONCAT(email,senha)) = ?',
+			[$hashDecriptado]
+		)->getResultArray();
 		if (empty($colaborador)) {
 			delete_cookie('hash');
 			return false;

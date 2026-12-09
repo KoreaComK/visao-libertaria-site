@@ -417,7 +417,7 @@ class Site extends BaseController
 				} else {
 					$colaboradoresModel = new \App\Models\ColaboradoresModel();
 					$gravar = array();
-					$gravar['apelido'] = $colaboradoresModel->db->escapeString($post['apelido']);
+					$gravar['apelido'] = $post['apelido'];
 					$gravar['email'] = $post['email'];
 					$gravar['senha'] = hash('sha256', $post['senha']);
 					$gravar['confirmacao_hash'] = hash('sha256', $post['email'] . rand() . $post['senha']);
@@ -476,6 +476,9 @@ class Site extends BaseController
 				if (empty($valida->getErrors())) {
 					$colaboradoresModel = new \App\Models\ColaboradoresModel();
 					$colaborador = $colaboradoresModel->getColaboradorPeloEmail($post['email']);
+					if (empty($colaborador)) {
+						return $retorno->retorno(false, 'E-mail não encontrado.', true);
+					}
 					if ($colaborador['excluido'] != NULL) {
 						return $retorno->retorno(false, 'Esta conta está excluída e é impossível acessá-la novamente.', true);
 					}
@@ -507,6 +510,9 @@ class Site extends BaseController
 					} else {
 						$colaboradoresModel = new \App\Models\ColaboradoresModel();
 						$colaborador = $colaboradoresModel->getColaboradorPeloHash($hash);
+						if (empty($colaborador)) {
+							return $retorno->retorno(false, 'Link de redefinição inválido ou expirado.', true);
+						}
 						$gravar = array();
 						$gravar['id'] = $colaborador['id'];
 						$gravar['senha'] = hash('sha256', $post['senha']);
@@ -1145,45 +1151,6 @@ class Site extends BaseController
 		}
 	}
 
-	private function logar_cookie()
-	{
-		$retorno = new \App\Libraries\RetornoPadrao();
-		if (get_cookie('hash') !== null) {
-			$colaboradoresModel = new \App\Models\ColaboradoresModel();
-			$colaboradoresModel->where("'" . $this->secured_decrypt(get_cookie('hash')) . "' = MD5(CONCAT(email,senha))");
-			$colaborador = $colaboradoresModel->get()->getResultArray();
-			if (empty($colaborador)) {
-				delete_cookie('hash');
-				return false;
-			}
-			$colaborador = $colaborador[0];
-			$estrutura_session = [
-				'colaboradores' => [
-					'id' => $colaborador['id'],
-					'nome' => $colaborador['apelido'],
-					'email' => $colaborador['email'],
-					'avatar' => avatar_url($colaborador['avatar']),
-					'permissoes' => array()
-				]
-			];
-
-			$permissoes = array();
-			$colaboradoresAtribuicoesModel = new \App\Models\ColaboradoresAtribuicoesModel();
-			$colaboradoresAtribuicoes = $colaboradoresAtribuicoesModel->getAtribuicoesColaborador($colaborador['id']);
-			foreach ($colaboradoresAtribuicoes as $atribuicao) {
-				$permissoes[] = $atribuicao['atribuicoes_id'];
-			}
-			$estrutura_session['colaboradores']['permissoes'] = $permissoes;
-
-			$colaboradoresHistorico = new \App\Libraries\ColaboradoresHistoricos();
-			$colaboradoresHistorico->cadastraHistorico($colaborador['id'], 'acessar', NULL, NULL);
-
-			$this->session->set($estrutura_session);
-			return true;
-		}
-		return false;
-	}
-
 	private function secured_encrypt($string)
 	{
 		$first_key = getenv('FIRSTKEY');
@@ -1200,31 +1167,6 @@ class Site extends BaseController
 
 		$output = base64_encode($iv . $second_encrypted . $first_encrypted);
 		return $output;
-	}
-
-	private function secured_decrypt($input)
-	{
-		$first_key = getenv('FIRSTKEY');
-		$second_key = getenv('SECONDKEY');
-		$mix = base64_decode($input);
-
-		$method = getenv('METHOD');
-		$method_hmac = getenv('METHOD_HMAC');
-
-		$iv_length = openssl_cipher_iv_length($method);
-		$iv = substr($mix, 0, $iv_length);
-
-		$second_encrypted = substr($mix, $iv_length, 64);
-		$first_encrypted = substr($mix, $iv_length + 64);
-
-		$data = openssl_decrypt($first_encrypted, $method, $first_key, OPENSSL_RAW_DATA, $iv);
-		$second_encrypted_new = hash_hmac($method_hmac, $first_encrypted, $second_key, TRUE);
-
-		if (hash_equals($second_encrypted, $second_encrypted_new)) {
-			return $data;
-		}
-
-		return false;
 	}
 
 }

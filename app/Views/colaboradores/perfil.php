@@ -949,13 +949,36 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 			});
 		}
 
+		function carregarResumoPautaRecado($painel, pautaId, forcar) {
+			var $conteudo = $painel.find('.recado-pauta-conteudo');
+			if (!forcar && $painel.attr('data-loaded') === '1') {
+				return;
+			}
+
+			$.ajax({
+				url: "<?php echo base_url('colaboradores/pautas/resumo/'); ?>" + encodeURIComponent(pautaId),
+				method: "GET",
+				dataType: "html",
+				beforeSend: function () {
+					$conteudo.addClass('text-muted').html('Carregando…');
+				},
+				success: function (html) {
+					$conteudo.removeClass('text-muted').html(html);
+					$painel.attr('data-loaded', '1');
+				},
+				error: function () {
+					$conteudo.html('Não foi possível carregar o resumo desta pauta.');
+					$painel.attr('data-loaded', '0');
+				}
+			});
+		}
+
 		$(document).on('click', '.recado-toggle-pauta', function (e) {
 			e.preventDefault();
 			var $link = $(this);
 			var painelSel = $link.data('target-panel');
 			var $painel = $(painelSel);
 			var pautaId = $link.data('pauta-id');
-			var $conteudo = $painel.find('.recado-pauta-conteudo');
 
 			if ($painel.hasClass('show')) {
 				$painel.collapse('hide');
@@ -965,24 +988,79 @@ $temCarteira = carteira_cadastrada($colaboradores['carteira'] ?? null);
 
 			$painel.collapse('show');
 			$link.attr('aria-expanded', 'true');
+			carregarResumoPautaRecado($painel, pautaId, false);
+		});
 
-			if ($painel.attr('data-loaded') === '1') {
+		$(document).on('click', '.recado-pauta-toggle-curtidas', function (e) {
+			e.preventDefault();
+			var $btn = $(this);
+			var $lista = $btn.siblings('.recado-pauta-lista-curtidas');
+			var aberto = $btn.attr('aria-expanded') === 'true';
+			$btn.attr('aria-expanded', aberto ? 'false' : 'true');
+			$lista.prop('hidden', aberto);
+		});
+
+		$(document).on('click', '.recado-pauta-enviar-comentario', function (e) {
+			e.preventDefault();
+			var $btn = $(this);
+			var $resumo = $btn.closest('.recado-pauta-resumo');
+			var $painel = $btn.closest('.recado-pauta-painel');
+			var pautaId = $resumo.data('pauta-id');
+			var $texto = $resumo.find('.recado-pauta-comentario-texto');
+			var comentario = ($texto.val() || '').trim();
+
+			if (!pautaId) {
+				popMessage('ATENÇÃO', 'Pauta inválida para comentar.', TOAST_STATUS.DANGER);
+				return;
+			}
+			if (comentario === '') {
+				popMessage('ATENÇÃO', 'É necessário preencher o comentário antes de enviar.', TOAST_STATUS.DANGER);
 				return;
 			}
 
+			var form = new FormData();
+			form.append('metodo', 'inserir');
+			form.append('comentario', comentario);
+
 			$.ajax({
-				url: "<?php echo base_url('colaboradores/pautas/resumo/'); ?>" + encodeURIComponent(pautaId),
-				method: "GET",
-				dataType: "html",
+				url: "<?php echo base_url('colaboradores/pautas/comentarios/'); ?>" + encodeURIComponent(pautaId),
+				method: "POST",
+				data: form,
+				processData: false,
+				contentType: false,
+				cache: false,
+				dataType: "json",
 				beforeSend: function () {
-					$conteudo.html('Carregando…');
+					$btn.prop('disabled', true);
+					$('#modal-loading').show();
 				},
-				success: function (html) {
-					$conteudo.removeClass('text-muted').html(html);
-					$painel.attr('data-loaded', '1');
+				complete: function () {
+					$btn.prop('disabled', false);
+					$('#modal-loading').hide();
 				},
-				error: function () {
-					$conteudo.html('Não foi possível carregar o resumo desta pauta.');
+				success: function (retorno) {
+					if (retorno && retorno.status) {
+						popMessage('Sucesso!', retorno.mensagem || 'Comentário feito com sucesso.', TOAST_STATUS.SUCCESS);
+						carregarResumoPautaRecado($painel, pautaId, true);
+					} else {
+						popMessage('ATENÇÃO', (retorno && retorno.mensagem) ? retorno.mensagem : 'Não foi possível enviar o comentário.', TOAST_STATUS.DANGER);
+					}
+				},
+				error: function (xhr) {
+					var msg = 'Não foi possível enviar o comentário.';
+					if (xhr && xhr.responseText) {
+						try {
+							var j = JSON.parse(xhr.responseText);
+							if (j && j.mensagem) {
+								msg = j.mensagem;
+							}
+						} catch (err) {
+							if (xhr.status === 403 || xhr.status === 401) {
+								msg = 'Sessão expirada ou sem permissão para comentários.';
+							}
+						}
+					}
+					popMessage('ATENÇÃO', msg, TOAST_STATUS.DANGER);
 				}
 			});
 		});

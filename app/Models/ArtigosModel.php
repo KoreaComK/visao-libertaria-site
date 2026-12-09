@@ -61,7 +61,7 @@ class ArtigosModel extends Model
 
 	public function getColaboradoresArtigo($artigoId)
 	{
-		$query = $this->db->query("
+		$sql = <<<'SQL'
 		SELECT
 		A.apelido AS sugerido,
 		B.apelido AS escrito,
@@ -78,23 +78,30 @@ class ArtigosModel extends Model
 		LEFT JOIN colaboradores E ON artigos.produzido_colaboradores_id = E.id
 		LEFT JOIN colaboradores F ON artigos.publicado_colaboradores_id = F.id
 		LEFT JOIN colaboradores G ON artigos.descartado_colaboradores_id = G.id
-		WHERE artigos.id = '$artigoId'");
+		WHERE artigos.id = ?
+		SQL;
+
+		$query = $this->db->query($sql, [$artigoId]);
 		return $query->getResult('array');
 	}
 
 	public function getArtigosColaboradores($colaboradorId, $data = null, $fases = array())
 	{
-		$where = ' ';
+		$where = '';
+		$params = [$colaboradorId, $colaboradorId, $colaboradorId, $colaboradorId];
 		if ($data !== null) {
-			$where .= ' AND DATE_FORMAT(artigos.publicado,"%m-%Y") = DATE_FORMAT("' . $data . '","%m-%Y") ';
+			$where .= ' AND DATE_FORMAT(artigos.publicado,"%m-%Y") = DATE_FORMAT(?,"%m-%Y")';
+			$params[] = $data;
 		}
 
 		if (!empty($fases)) {
-			$fases = implode(',', $fases);
-			$where .= " AND artigos.fase_producao_id IN ($fases)";
+			$fasesIds = array_values(array_map('intval', $fases));
+			$placeholders = implode(',', array_fill(0, count($fasesIds), '?'));
+			$where .= " AND artigos.fase_producao_id IN ($placeholders)";
+			$params = array_merge($params, $fasesIds);
 		}
 
-		$query = $this->db->query("
+		$sql = "
 		SELECT
 		artigos.id AS id,
 		artigos.titulo AS titulo,
@@ -112,116 +119,71 @@ class ArtigosModel extends Model
 		LEFT JOIN colaboradores C ON artigos.revisado_colaboradores_id = C.id
 		LEFT JOIN colaboradores D ON artigos.narrado_colaboradores_id = D.id
 		LEFT JOIN colaboradores E ON artigos.produzido_colaboradores_id = E.id
-		WHERE artigos.descartado is null AND (B.id = '$colaboradorId' OR C.id = '$colaboradorId' OR D.id = '$colaboradorId' OR E.id = '$colaboradorId') $where");
+		WHERE artigos.descartado is null AND (B.id = ? OR C.id = ? OR D.id = ? OR E.id = ?)$where";
+
+		$query = $this->db->query($sql, $params);
 
 		return $query->getResult('array');
 	}
 
 	public function getQuantidadeColaboracoesArtigosEscritos($id = null, $data = null, $fases = array())
 	{
-		$fases = implode(',', $fases);
+		$fasesIds = array_values(array_map('intval', (array) $fases));
+		if ($fasesIds === []) {
+			return [
+				'pontos' => 0,
+				'colaboracoes' => 0,
+			];
+		}
 
-		$where = ' ';
+		$placeholders = implode(',', array_fill(0, count($fasesIds), '?'));
+		$where = '';
+		$params = $fasesIds;
+
 		if ($id !== null) {
-			$where .= ' AND colaboradores.id = ' . $id;
+			$where .= ' AND colaboradores.id = ?';
+			$params[] = (int) $id;
 		}
 
 		if ($data !== null) {
-			$where .= ' AND DATE_FORMAT(publicado,"%m-%Y") = DATE_FORMAT("' . $data . '","%m-%Y") ';
+			$where .= ' AND DATE_FORMAT(publicado,"%m-%Y") = DATE_FORMAT(?,"%m-%Y")';
+			$params[] = $data;
 		}
 
-		$resultado_colaboracoes = array();
-		$resultado_pontuacoes = array();
-
-
-		$query = $this->db->query("
-		SELECT
-			COALESCE(count(1),0) AS total,
-			COALESCE(SUM(palavras_escritor),0) AS pontos
-		FROM 
-			artigos
-		INNER JOIN 
-			colaboradores 
-		ON
-			artigos.escrito_colaboradores_id = colaboradores.id
-		WHERE
-			artigos.descartado is null AND
-			artigos.fase_producao_id IN ($fases)
-		" . $where);
-
-		$resultado_colaboracoes[] = $query->getResult('array')[0]['total'];
-		$resultado_pontuacoes[] = $query->getResult('array')[0]['pontos'];
-
-		$query = $this->db->query("
-		SELECT
-			COALESCE(count(1),0) AS total,
-			COALESCE(SUM(palavras_revisor),0) AS pontos
-		FROM 
-			artigos
-		INNER JOIN 
-			colaboradores 
-		ON
-			artigos.revisado_colaboradores_id = colaboradores.id
-		WHERE
-			artigos.descartado is null AND
-			artigos.fase_producao_id IN ($fases)
-		" . $where);
-
-		$resultado_colaboracoes[] = $query->getResult('array')[0]['total'];
-		$resultado_pontuacoes[] = $query->getResult('array')[0]['pontos'];
-
-		$query = $this->db->query("
-		SELECT
-			COALESCE(count(1),0) AS total,
-			COALESCE(SUM(palavras_narrador),0) AS pontos
-		FROM 
-			artigos
-		INNER JOIN 
-			colaboradores 
-		ON
-			artigos.narrado_colaboradores_id = colaboradores.id
-		WHERE
-			artigos.descartado is null AND
-			artigos.fase_producao_id IN ($fases)
-		" . $where);
-
-		$resultado_colaboracoes[] = $query->getResult('array')[0]['total'];
-		$resultado_pontuacoes[] = $query->getResult('array')[0]['pontos'];
-
-		$query = $this->db->query("
-		SELECT
-			COALESCE(count(1),0) AS total,
-			COALESCE(SUM(palavras_produtor),0) AS pontos
-		FROM 
-			artigos
-		INNER JOIN 
-			colaboradores 
-		ON
-			artigos.produzido_colaboradores_id = colaboradores.id
-		WHERE
-			artigos.descartado is null AND
-			artigos.fase_producao_id IN ($fases)
-		" . $where);
-
-		$resultado_colaboracoes[] = $query->getResult('array')[0]['total'];
-		$resultado_pontuacoes[] = $query->getResult('array')[0]['pontos'];
+		$papeis = [
+			['coluna_colaborador' => 'escrito_colaboradores_id', 'coluna_palavras' => 'palavras_escritor'],
+			['coluna_colaborador' => 'revisado_colaboradores_id', 'coluna_palavras' => 'palavras_revisor'],
+			['coluna_colaborador' => 'narrado_colaboradores_id', 'coluna_palavras' => 'palavras_narrador'],
+			['coluna_colaborador' => 'produzido_colaboradores_id', 'coluna_palavras' => 'palavras_produtor'],
+		];
 
 		$total_colaboracoes = 0;
 		$total_pontos = 0;
 
-		foreach ($resultado_colaboracoes as $rc) {
-			$total_colaboracoes += $rc;
-		}
-		foreach ($resultado_pontuacoes as $rp) {
-			$total_pontos += $rp;
+		foreach ($papeis as $papel) {
+			$sql = "
+			SELECT
+				COALESCE(count(1),0) AS total,
+				COALESCE(SUM({$papel['coluna_palavras']}),0) AS pontos
+			FROM
+				artigos
+			INNER JOIN
+				colaboradores
+			ON
+				artigos.{$papel['coluna_colaborador']} = colaboradores.id
+			WHERE
+				artigos.descartado is null AND
+				artigos.fase_producao_id IN ($placeholders)$where";
+
+			$row = $this->db->query($sql, $params)->getRowArray();
+			$total_colaboracoes += (int) ($row['total'] ?? 0);
+			$total_pontos += (int) ($row['pontos'] ?? 0);
 		}
 
-		$retorno = [
+		return [
 			'pontos' => $total_pontos,
-			'colaboracoes' => $total_colaboracoes
+			'colaboracoes' => $total_colaboracoes,
 		];
-
-		return $retorno;
 	}
 
 	public function getArtigosUsuario($usuariosId)

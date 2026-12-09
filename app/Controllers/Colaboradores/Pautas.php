@@ -251,7 +251,8 @@ class Pautas extends BaseController
 		}
 
 		$pautasComentariosModel = new \App\Models\PautasComentariosModel();
-		$comentarios = $pautasComentariosModel->getComentarios($idPauta);
+		$comentarios = array_reverse($pautasComentariosModel->getComentarios($idPauta) ?: []);
+		$quemCurtiu = (new \App\Models\PautasCurtidasModel())->listarQuemCurtiu((string) $idPauta);
 
 		$texto = (string) ($pauta['texto'] ?? '');
 		$textoResumo = mb_strlen($texto) > 320
@@ -262,6 +263,7 @@ class Pautas extends BaseController
 			'pauta' => $pauta,
 			'texto_resumo' => $textoResumo,
 			'comentarios' => $comentarios,
+			'quem_curtiu' => $quemCurtiu,
 		]);
 	}
 
@@ -709,10 +711,30 @@ class Pautas extends BaseController
 			(new \App\Libraries\CacheImagemPauta())->removerArquivo((string) $id);
 		}
 
-		if ($acao !== false && ($id != null || !is_bool($retorno))) {
+		if ($acao !== false && ($id != null || !is_bool($retorno) || (is_array($dados) && !empty($dados['id'])))) {
 			$sujeito = $this->session->get('colaboradores')['id'];
-			$idObjeto = ($id == null) ? ($retorno) : ($id);
-			$this->colaboradoresNotificacoes->cadastraNotificacao($sujeito, $acao, 'pautas', 'a pauta', $idObjeto, true);
+			if ($id != null && $id !== '') {
+				$idObjeto = $id;
+			} elseif (is_array($dados) && !empty($dados['id'])) {
+				$idObjeto = $dados['id'];
+			} else {
+				$idObjeto = $retorno;
+			}
+
+			if ($acao === 'cadastrou') {
+				// Recado para o próprio autor: "Você postou a pauta X"
+				$this->colaboradoresNotificacoes->cadastraNotificacao(
+					$sujeito,
+					'postou',
+					'pautas',
+					'a pauta',
+					$idObjeto,
+					false,
+					true
+				);
+			} else {
+				$this->colaboradoresNotificacoes->cadastraNotificacao($sujeito, $acao, 'pautas', 'a pauta', $idObjeto, true);
+			}
 		}
 
 		return $retorno;

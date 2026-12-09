@@ -54,6 +54,24 @@ class PautasCurtidasModel extends Model
 	}
 
 	/**
+	 * Apelidos de quem curtiu a pauta, do mais recente ao mais antigo.
+	 *
+	 * @return list<array{apelido: string, colaboradores_id: int|string, criado?: string}>
+	 */
+	public function listarQuemCurtiu(string $pautaId): array
+	{
+		$rows = $this->db->table($this->table . ' pc')
+			->select('c.apelido AS apelido, pc.colaboradores_id, pc.criado')
+			->join('colaboradores c', 'c.id = pc.colaboradores_id')
+			->where('pc.pautas_id', $pautaId)
+			->orderBy('pc.criado', 'DESC')
+			->get()
+			->getResultArray();
+
+		return is_array($rows) ? $rows : [];
+	}
+
+	/**
 	 * @param list<mixed> $pautaIds
 	 * @return array<string, true> pautas_id => true
 	 */

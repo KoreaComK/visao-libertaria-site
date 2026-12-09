@@ -41,31 +41,32 @@ class ColaboradoresModel extends Model
 
 	public function getColaboradores($email, $senha)
 	{
-		$query = $this->db->query("SELECT * FROM colaboradores WHERE email = '$email' AND senha = '$senha'");
+		$query = $this->db->query(
+			'SELECT * FROM colaboradores WHERE email = ? AND senha = ?',
+			[$email, $senha]
+		);
 		return $query->getResult('array');
 	}
 
 	public function getColaboradorPeloHash($hash = false)
 	{
-		if ($hash === false) {
+		if ($hash === false || $hash === null || $hash === '') {
 			return false;
 		}
-		$query = $this->db->query("SELECT * FROM colaboradores WHERE confirmacao_hash = '$hash'");
-		if(!isset($query->getResult('array')[0]))
-		{
-			return array();
-		}
-		return $query->getResult('array')[0];
+		$query = $this->db->query(
+			'SELECT * FROM colaboradores WHERE confirmacao_hash = ?',
+			[$hash]
+		);
+		return $query->getRowArray() ?? array();
 	}
 
 	public function getColaboradorPeloEmail($email)
 	{
-		$query = $this->db->query("SELECT * FROM colaboradores WHERE email = '$email'");
-		if(!isset($query->getResult('array')[0]))
-		{
-			return array();
-		}
-		return $query->getResult('array')[0];
+		$query = $this->db->query(
+			'SELECT * FROM colaboradores WHERE email = ?',
+			[$email]
+		);
+		return $query->getRowArray() ?? array();
 	}
 
 	public function getNow()

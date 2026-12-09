@@ -421,6 +421,10 @@ class Admin extends BaseController
 		$data['atribuicoes'] = $atribuicoesModel->findall();
 
 		if ($idColaboradores != NULL && $this->request->getMethod() === 'GET') {
+			$idColaboradores = (int) $idColaboradores;
+			if ($idColaboradores <= 0) {
+				return redirect()->to(site_url('colaboradores/admin/permissoes'));
+			}
 			$data['artigos'] = array();
 			$data['pautas'] = array();
 
@@ -554,13 +558,25 @@ class Admin extends BaseController
 		if ($this->request->getMethod() === 'POST') {
 			$post = service('request')->getPost();
 			if (isset($post['atribuicoes']) && isset($post['colaborador_id'])) {
-				$colaboradoresAtribuicoesModel->db->transStart();
-				$colaboradoresAtribuicoesModel->deletarAtribuicoesColaborador($post['colaborador_id']);
-				$colaboradoresAtribuicoesModel->db->transComplete();
+				$colaboradorId = (int) $post['colaborador_id'];
+				if ($colaboradorId <= 0 || !is_array($post['atribuicoes'])) {
+					return $retorno->retorno(false, 'Parâmetros inválidos.', true);
+				}
+				$atribuicoesIds = [];
 				foreach ($post['atribuicoes'] as $atribuicao) {
-					$colaboradoresAtribuicoesModel->db->transStart();
-					$colaboradoresAtribuicoesModel->insert(array('colaboradores_id' => $post['colaborador_id'], 'atribuicoes_id' => $atribuicao));
-					$colaboradoresAtribuicoesModel->db->transComplete();
+					$atribuicaoId = (int) $atribuicao;
+					if ($atribuicaoId > 0) {
+						$atribuicoesIds[$atribuicaoId] = $atribuicaoId;
+					}
+				}
+				$colaboradoresAtribuicoesModel->db->transStart();
+				$colaboradoresAtribuicoesModel->deletarAtribuicoesColaborador($colaboradorId);
+				foreach ($atribuicoesIds as $atribuicaoId) {
+					$colaboradoresAtribuicoesModel->insert(array('colaboradores_id' => $colaboradorId, 'atribuicoes_id' => $atribuicaoId));
+				}
+				$colaboradoresAtribuicoesModel->db->transComplete();
+				if (!$colaboradoresAtribuicoesModel->db->transStatus()) {
+					return $retorno->retorno(false, 'Erro ao salvar permissões do colaborador.', true);
 				}
 				return $retorno->retorno(true, 'Permissões do colaborador salvas.', true);
 			}
