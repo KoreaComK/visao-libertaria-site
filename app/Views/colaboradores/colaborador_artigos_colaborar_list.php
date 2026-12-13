@@ -347,7 +347,7 @@
 				$("#mi-modal").modal('toggle');
 				$.ajax({
 					url: "<?php echo base_url('colaboradores/artigos/marcar/'); ?>" + artigoId,
-					type: 'get',
+					type: 'post',
 					dataType: 'json',
 					data: {
 					},
@@ -372,7 +372,7 @@
 				$("#mi-modal").modal('toggle');
 				$.ajax({
 					url: "<?php echo base_url('colaboradores/artigos/desmarcar/'); ?>" + artigoId,
-					type: 'get',
+					type: 'post',
 					dataType: 'json',
 					data: {
 					},

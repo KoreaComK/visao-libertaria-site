@@ -19,27 +19,19 @@
 		if (texto == null || texto === '') {
 			return '';
 		}
-		const t = String(texto);
-		if (/<[a-z][\s\S]*>/i.test(t)) {
-			return t;
-		}
-		return '<p class="mb-0 text-break" style="white-space: pre-wrap;">' + escapeHtmlHistorico(t) + '</p>';
+		return '<p class="mb-0 text-break" style="white-space: pre-wrap;">' + escapeHtmlHistorico(String(texto)) + '</p>';
 	}
 
 	function htmlReferenciasHistorico(ref) {
 		if (ref == null || ref === '') {
 			return '';
 		}
-		const t = String(ref);
-		if (/<[a-z][\s\S]*>/i.test(t)) {
-			return t;
-		}
-		return '<p class="mb-0 text-break" style="white-space: pre-wrap;">' + escapeHtmlHistorico(t) + '</p>';
+		return '<p class="mb-0 text-break" style="white-space: pre-wrap;">' + escapeHtmlHistorico(String(ref)) + '</p>';
 	}
 
 	function preencheModalHistorico(p, historicoTextoId) {
-		$('#modal-artigo-titulo').html(p.titulo || '');
-		$('#modal-artigo-gancho').html(p.gancho || '');
+		$('#modal-artigo-titulo').text(p.titulo || '');
+		$('#modal-artigo-gancho').text(p.gancho || '');
 		$('#modal-artigo-texto').html(htmlCorpoHistoricoArtigo(p.texto));
 		$('#modal-artigo-referencias').html(htmlReferenciasHistorico(p.referencias));
 		$('.btn-reverter').attr('data-historico-texto-id', historicoTextoId);

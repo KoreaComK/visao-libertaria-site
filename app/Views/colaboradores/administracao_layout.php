@@ -68,7 +68,7 @@ use CodeIgniter\I18n\Time;
 							<div class="mb-3">
 								<label for="site_nome">Nome</label>
 								<textarea id="site_nome" name="site_nome" class="form-control" rows="5"
-									placeholder="Nome do Site"><?= (isset($dados['site_nome'])) ? ($dados['site_nome']) : (''); ?></textarea>
+									placeholder="Nome do Site"><?= (isset($dados['site_nome'])) ? esc($dados['site_nome']) : (''); ?></textarea>
 								<small class="text-muted">Usar <a href="https://codebeautify.org/string-to-json-online" target="_blank">este site</a>
 									para deixar o JSON configurado corretamente.</small>
 							</div>
@@ -76,7 +76,7 @@ use CodeIgniter\I18n\Time;
 							<div class="mb-3">
 								<label for="site_descricao">Descrição</label> 
 								<textarea id="site_descricao" name="site_descricao" class="form-control" rows="5"
-									placeholder="Descrição do site"><?= (isset($dados['site_descricao'])) ? ($dados['site_descricao']) : (''); ?></textarea>
+									placeholder="Descrição do site"><?= (isset($dados['site_descricao'])) ? esc($dados['site_descricao']) : (''); ?></textarea>
 									<small class="text-muted">Usar <a href="https://codebeautify.org/string-to-json-online" target="_blank">este site</a>
 									para deixar o JSON configurado corretamente.</small>
 							</div>

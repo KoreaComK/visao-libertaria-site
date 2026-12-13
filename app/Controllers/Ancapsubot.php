@@ -19,7 +19,9 @@ class Ancapsubot extends BaseController
 				$configuracaoModel = new \App\Models\ConfiguracaoModel();
 				$data['config'] = array();
 				$data['config']['pauta_bot_hash'] = $configuracaoModel->find('pauta_bot_hash')['config_valor'];
-				if(!isset($post['hash']) || $data['config']['pauta_bot_hash'] != $post['hash']) {
+				$hashInformado = $post['hash'] ?? null;
+				$hashEsperado = (string) ($data['config']['pauta_bot_hash'] ?? '');
+				if (! is_string($hashInformado) || $hashEsperado === '' || ! hash_equals($hashEsperado, $hashInformado)) {
 					return $this->fail('Erro. Hash de acesso não informada ou inválida.');
 				}
 				$validaFormularios = new \App\Libraries\ValidaFormularios();
@@ -61,14 +63,22 @@ class Ancapsubot extends BaseController
 						return $this->fail('Erro. O limite semanal de pautas foi atingido. Tente novamente outro dia.');
 					}
 
-					$pautasModel = new \App\Models\PautasModel();
+					if ($pautasModel->isPautaCadastrada($post['link']) != 0) {
+						return $this->fail('Pauta já cadastrada.');
+					}
+
+					$imagem = (string) ($post['imagem'] ?? '');
+					if (! $this->imagemUrlValida($imagem)) {
+						$imagem = base_url('public/assets/imagem-default.png');
+					}
+
 					$dados = array();
 					$dados['colaboradores_id'] = $colaborador;
 					$dados['id'] = $pautasModel->getNovaUUID();
-					$dados['link'] = $post['link'];
-					$dados['titulo'] = $post['titulo'];
-					$dados['texto'] = $post['texto'];
-					$dados['imagem'] = $post['imagem'];
+					$dados['link'] = (string) $post['link'];
+					$dados['titulo'] = (string) $post['titulo'];
+					$dados['texto'] = (string) $post['texto'];
+					$dados['imagem'] = $imagem;
 					$dados['pauta_antiga'] = 'N';
 					$retorno = $pautasModel->insert($dados);
 					if ($retorno !== false) {
@@ -89,6 +99,70 @@ class Ancapsubot extends BaseController
 			}
 		}
 		return $this->fail('Acesso proibido. Utilize apenas o método POST.');
+	}
+
+	/**
+	 * Aceita URL http/https pública (anti-SSRF) ou URL do próprio site.
+	 */
+	private function urlImagemPermitida(string $url): ?string
+	{
+		$url = trim($url);
+		if ($url === '') {
+			return null;
+		}
+
+		foreach ([base_url(), site_url()] as $base) {
+			$base = rtrim((string) $base, '/');
+			if ($base !== '' && (str_starts_with($url, $base . '/') || $url === $base)) {
+				return $url;
+			}
+		}
+
+		return (new \App\Libraries\ExtratorMetadadosLink())->validarUrl($url);
+	}
+
+	private function imagemUrlValida(string $url): bool
+	{
+		$urlPermitida = $this->urlImagemPermitida($url);
+		if ($urlPermitida === null) {
+			return false;
+		}
+
+		$caminhoLocal = $this->caminhoLocalDeUrlPublica($urlPermitida);
+		if ($caminhoLocal !== null) {
+			return is_array(@getimagesize($caminhoLocal));
+		}
+
+		return is_array(@getimagesize($urlPermitida));
+	}
+
+	private function caminhoLocalDeUrlPublica(string $url): ?string
+	{
+		foreach ([base_url(), site_url()] as $base) {
+			$base = rtrim((string) $base, '/');
+			if ($base === '' || ! str_starts_with($url, $base . '/')) {
+				continue;
+			}
+
+			$relativo = substr($url, strlen($base) + 1);
+			$relativo = explode('?', $relativo, 2)[0];
+			$relativo = rawurldecode($relativo);
+			$relativo = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $relativo);
+
+			$candidato = rtrim(ROOTPATH, '/\\') . DIRECTORY_SEPARATOR . $relativo;
+			$real = realpath($candidato);
+			$publicRoot = realpath(ROOTPATH . 'public');
+			if ($real === false || $publicRoot === false) {
+				return null;
+			}
+
+			$prefixo = $publicRoot . DIRECTORY_SEPARATOR;
+			if ($real === $publicRoot || str_starts_with($real, $prefixo)) {
+				return $real;
+			}
+		}
+
+		return null;
 	}
 
 }

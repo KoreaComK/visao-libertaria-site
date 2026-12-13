@@ -1143,7 +1143,7 @@ class Artigos extends BaseController
 		$retornar = array();
 		$retornar['titulo'] = $artigo['titulo'];
 		$retornar['imagem'] = $artigo['imagem'];
-		$retornar['texto'] = '<p>' . str_replace("\n", "</p><p>", $artigo['texto']) . '</p>';
+		$retornar['texto'] = '<p>' . str_replace("\n", "</p><p>", esc($artigo['texto'] ?? '')) . '</p>';
 		$retornar['gancho'] = $artigo['gancho'];
 		$retornar['referencias'] = $artigo['referencias'];
 		return $retorno->retorno(true, 'Artigo encontrado.', true, $retornar);
@@ -1443,8 +1443,11 @@ class Artigos extends BaseController
 					if (!empty($valida->getErrors())) {
 						return $retorno->retorno(false, $retorno->montaStringErro($valida->getErrors()), true);
 					}
-					if ($imagem->getName() != '') {
-						$nome_arquivo = $artigo['id'] . '.' . $imagem->guessExtension();
+					if ($imagem !== null && $imagem->getName() != '') {
+						if (! $imagem->isValid() || $imagem->hasMoved()) {
+							return $retorno->retorno(false, 'Arquivo de áudio inválido ou já processado.', true);
+						}
+						$nome_arquivo = $artigo['id'] . '.mp3';
 						if ($imagem->move('public/assets/audio', $nome_arquivo, true)) {
 							$artigo['arquivo_audio'] = base_url('public/assets/audio/' . $nome_arquivo);
 							return $this->finalizarSalvarAudio($artigo, $artigoId, $post, $retorno, 'Arquivo de áudio atualizado.', 'mp3');
@@ -1552,7 +1555,7 @@ class Artigos extends BaseController
 					'id' => $artigosComentariosModel->getNovaUUID(),
 					'colaboradores_id' => $this->session->get('colaboradores')['id'],
 					'artigos_id' => $idArtigo,
-					'comentario' => htmlspecialchars($post['comentario'], ENT_QUOTES, 'UTF-8')
+					'comentario' => $post['comentario']
 				];
 				$artigosComentariosModel->db->transStart();
 				$save = $artigosComentariosModel->insert($comentario);
@@ -1564,7 +1567,7 @@ class Artigos extends BaseController
 				$comentario = $artigosComentariosModel->find($post['id_comentario']);
 				if ($comentario !== null && $comentario['colaboradores_id'] == $this->session->get('colaboradores')['id']) {
 					$comentario['atualizado'] = $artigosComentariosModel->getNow();
-					$comentario['comentario'] = htmlspecialchars($post['comentario'], ENT_QUOTES, 'UTF-8');
+					$comentario['comentario'] = $post['comentario'];
 					$artigosComentariosModel->db->transStart();
 					$artigosComentariosModel->save($comentario);
 					$artigosComentariosModel->db->transComplete();
@@ -1688,10 +1691,10 @@ class Artigos extends BaseController
 			$post = $this->request->getPost();
 
 			$gravar['tipo_artigo'] = $post['tipo_artigo'];
-			$gravar['titulo'] = htmlspecialchars($post['titulo'], ENT_QUOTES, 'UTF-8');
-			$gravar['texto'] = htmlspecialchars($post['texto'], ENT_QUOTES, 'UTF-8');
-			$gravar['gancho'] = htmlspecialchars($post['gancho'], ENT_QUOTES, 'UTF-8');
-			$gravar['referencias'] = htmlspecialchars($post['referencias'], ENT_QUOTES, 'UTF-8');
+			$gravar['titulo'] = $post['titulo'];
+			$gravar['texto'] = $post['texto'];
+			$gravar['gancho'] = $post['gancho'];
+			$gravar['referencias'] = $post['referencias'];
 			$gravar['palavras_revisor'] = contar_palavras_texto($post['texto']);
 			$gravar['atualizado'] = $artigosModel->getNow();
 			if (!isset($post['admin'])) {
@@ -1741,12 +1744,12 @@ class Artigos extends BaseController
 			$gravar = array();
 			$gravar['id'] = $artigosModel->getNovaUUID();
 			$gravar['tipo_artigo'] = $post['tipo_artigo'];
-			$gravar['titulo'] = htmlspecialchars($post['titulo'], ENT_QUOTES, 'UTF-8');
-			$gravar['url_friendly'] = url_friendly(htmlspecialchars($post['titulo'], ENT_QUOTES, 'UTF-8'));
-			$gravar['texto'] = htmlspecialchars($post['texto'], ENT_QUOTES, 'UTF-8');
+			$gravar['titulo'] = $post['titulo'];
+			$gravar['url_friendly'] = url_friendly($post['titulo']);
+			$gravar['texto'] = $post['texto'];
 			$gravar['imagem'] = '';
-			$gravar['gancho'] = htmlspecialchars($post['gancho'], ENT_QUOTES, 'UTF-8');
-			$gravar['referencias'] = htmlspecialchars($post['referencias'], ENT_QUOTES, 'UTF-8');
+			$gravar['gancho'] = $post['gancho'];
+			$gravar['referencias'] = $post['referencias'];
 			$gravar['escrito_colaboradores_id'] = $session['id'];
 			$gravar['palavras_escritor'] = contar_palavras_texto($post['texto']);
 			$gravar['fase_producao_id'] = 1;
@@ -1779,10 +1782,10 @@ class Artigos extends BaseController
 			$post = $this->request->getPost();
 
 			$gravar['tipo_artigo'] = $post['tipo_artigo'];
-			$gravar['titulo'] = htmlspecialchars($post['titulo'], ENT_QUOTES, 'UTF-8');
-			$gravar['texto'] = htmlspecialchars($post['texto'], ENT_QUOTES, 'UTF-8');
-			$gravar['gancho'] = htmlspecialchars($post['gancho'], ENT_QUOTES, 'UTF-8');
-			$gravar['referencias'] = htmlspecialchars($post['referencias'], ENT_QUOTES, 'UTF-8');
+			$gravar['titulo'] = $post['titulo'];
+			$gravar['texto'] = $post['texto'];
+			$gravar['gancho'] = $post['gancho'];
+			$gravar['referencias'] = $post['referencias'];
 			$gravar['palavras_escritor'] = contar_palavras_texto($post['texto']);
 			$gravar['atualizado'] = $artigosModel->getNow();
 
@@ -1837,16 +1840,16 @@ class Artigos extends BaseController
 		$config['artigo_visualizacao_narracao'] = explode("\n", $config['artigo_visualizacao_narracao']);
 
 		$colaboradores = "";
-		$colaboradores .= ($artigo['colaboradores']['sugerido'] !== null) ? ('sugerido por ' . $artigo['colaboradores']['sugerido']['apelido'] . ' ') : ('');
-		$colaboradores .= ($artigo['colaboradores']['escrito'] !== null) ? ('escrito por ' . $artigo['colaboradores']['escrito']['apelido'] . ' ') : ('');
-		$colaboradores .= ($artigo['colaboradores']['revisado'] !== null) ? ('revisado por ' . $artigo['colaboradores']['revisado']['apelido'] . ' ') : ('');
-		$colaboradores .= ($artigo['colaboradores']['narrado'] !== null) ? ('narrado por ' . $artigo['colaboradores']['narrado']['apelido'] . ' ') : ('');
-		$colaboradores .= ($artigo['colaboradores']['produzido'] !== null) ? ('produzido por ' . $artigo['colaboradores']['produzido']['apelido'] . ' ') : ('');
+		$colaboradores .= ($artigo['colaboradores']['sugerido'] !== null) ? ('sugerido por ' . esc($artigo['colaboradores']['sugerido']['apelido']) . ' ') : ('');
+		$colaboradores .= ($artigo['colaboradores']['escrito'] !== null) ? ('escrito por ' . esc($artigo['colaboradores']['escrito']['apelido']) . ' ') : ('');
+		$colaboradores .= ($artigo['colaboradores']['revisado'] !== null) ? ('revisado por ' . esc($artigo['colaboradores']['revisado']['apelido']) . ' ') : ('');
+		$colaboradores .= ($artigo['colaboradores']['narrado'] !== null) ? ('narrado por ' . esc($artigo['colaboradores']['narrado']['apelido']) . ' ') : ('');
+		$colaboradores .= ($artigo['colaboradores']['produzido'] !== null) ? ('produzido por ' . esc($artigo['colaboradores']['produzido']['apelido']) . ' ') : ('');
 
 		foreach ($config['artigo_visualizacao_narracao'] as $indice => $linha) {
 			$alterado = null;
-			$alterado = str_replace("{gancho}", $artigo['gancho'], $linha);
-			$alterado = str_replace("{texto}", $artigo['texto'], $alterado);
+			$alterado = str_replace("{gancho}", esc($artigo['gancho'] ?? ''), $linha);
+			$alterado = str_replace("{texto}", esc($artigo['texto'] ?? ''), $alterado);
 
 			$alterado = str_replace("{colaboradores}", $colaboradores, $alterado);
 			$config['artigo_visualizacao_narracao'][$indice] = $alterado;

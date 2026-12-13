@@ -4,11 +4,14 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="csrf-header" content="<?= esc(csrf_header(), 'attr'); ?>">
+	<meta name="csrf-token" content="<?= esc(csrf_hash(), 'attr'); ?>">
 	<link rel="stylesheet" href="<?= site_url('public/vendor/bootstrap/bootstrap.min.css'); ?>">
 	<link rel="stylesheet" href="<?= site_url('public/vendor/bootstrap-icons/bootstrap-icons.min.css'); ?>">
 
 	<script src="<?= site_url('public/vendor/bootstrap/bootstrap.bundle.min.js'); ?>"></script>
 	<script src="<?= site_url('public/vendor/jquery/jquery.min.js'); ?>"></script>
+	<script src="<?= site_url('public/js/csrf-ajax.js'); ?>"></script>
 
 
 	<meta property="og:type" content="website" />
@@ -18,14 +21,14 @@
 	<meta name="twitter:card" content="summary_large_image">
 	<meta property="twitter:domain" content="<?= site_url(); ?>">
 	<meta property="twitter:url" content="<?= current_url(true); ?>">
-	<meta name="twitter:title" content="<?= $_SESSION['site_config']['texto_nome']; ?>">
-	<meta name="twitter:description" content="<?= $_SESSION['site_config']['texto_rodape']; ?>">
+	<meta name="twitter:title" content="<?= esc($_SESSION['site_config']['texto_nome'] ?? '', 'attr'); ?>">
+	<meta name="twitter:description" content="<?= esc($_SESSION['site_config']['texto_rodape'] ?? '', 'attr'); ?>">
 	<meta name="twitter:image"
 		content="<?= (file_exists('public/assets/favicon.ico')) ? (site_url('public/assets/favicon.ico')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>">
-	<meta property="og:title" content="<?= $_SESSION['site_config']['texto_nome']; ?>" />
+	<meta property="og:title" content="<?= esc($_SESSION['site_config']['texto_nome'] ?? '', 'attr'); ?>" />
 	<meta property="og:image"
 		content="<?= (file_exists('public/assets/favicon.ico')) ? (site_url('public/assets/favicon.ico')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>" />
-	<meta property="og:description" content="<?= $_SESSION['site_config']['texto_rodape']; ?>" />
+	<meta property="og:description" content="<?= esc($_SESSION['site_config']['texto_rodape'] ?? '', 'attr'); ?>" />
 
 	<!-- Font Awesome -->
 	<link rel="stylesheet" href="<?= site_url('public/vendor/font-awesome/css/all.min.css'); ?>">
@@ -83,7 +86,7 @@
 	endif;
 	?>
 	<title>
-		<?= $_SESSION['site_config']['texto_nome']; ?>
+		<?= esc($_SESSION['site_config']['texto_nome'] ?? ''); ?>
 	</title>
 	<link rel="icon" type="image/x-icon"
 		href="<?= (file_exists('public/assets/favicon.ico')) ? (site_url('public/assets/favicon.ico')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>">
@@ -169,7 +172,7 @@
 						<img class="img-thumbnail rounded-circle mr-3" style="max-width: 3rem;"
 							src="<?= (file_exists('public/assets/rodape.png')) ? (site_url('public/assets/rodape.png')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>"
 							loading="lazy">
-						<span class="lead fw-bold"><?= $_SESSION['site_config']['texto_nome']; ?></span>
+						<span class="lead fw-bold"><?= esc($_SESSION['site_config']['texto_nome'] ?? ''); ?></span>
 					</a>
 				</div>
 				<button class="navbar-toggler collapsed" type="button" data-toggle="collapse" data-bs-toggle="collapse"
@@ -252,7 +255,7 @@
 								<ul class="dropdown-menu bg-primary" aria-labelledby="menuArtigosColaboradores">
 									<?php foreach ($_SESSION['site_config']['paginas']['menu_administrador'] as $pagina): ?>
 										<li> <a class="dropdown-item"
-												href="<?= site_url('site/pagina/' . $pagina['link']); ?>"><?= $pagina['titulo']; ?></a>
+												href="<?= site_url('site/pagina/' . rawurlencode((string) $pagina['link'])); ?>"><?= esc($pagina['titulo']); ?></a>
 										</li>
 									<?php endforeach; ?>
 								</ul>
@@ -267,14 +270,14 @@
 									<a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button"
 										data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 										<span class="position-relative d-inline-block">
-											<img id="avatar_menu" src="<?= $_SESSION['colaboradores']['avatar']; ?>" width="30"
+											<img id="avatar_menu" src="<?= esc($_SESSION['colaboradores']['avatar'] ?? '', 'attr'); ?>" width="30"
 												height="30" class="rounded-circle">
 											<span class="avatar-recados-indicator position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle<?= $temRecados ? '' : ' d-none'; ?>">
 												<span class="visually-hidden">Novos recados</span>
 											</span>
 										</span>
 										<span class="apelido_colaborador">
-											<?= $_SESSION['colaboradores']['nome']; ?>
+											<?= esc($_SESSION['colaboradores']['nome'] ?? ''); ?>
 										</span>
 									</a>
 									<div class="dropdown-menu bg-primary" aria-labelledby="navbarDropdownMenuLink">

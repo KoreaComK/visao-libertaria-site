@@ -22,13 +22,13 @@ $filtroCategoriasVazio = ! empty($filtroCategoriasVazio);
 			<div class="col-12 row">
 				<div class="col-2">
 					<image class="me-1 rounded img-thumbnail float-start" for="btn-check-outlined" style="max-width: 72px; width: 100%;"
-						src="<?= $pauta['imagem']; ?>" />
+						src="<?= esc($pauta['imagem'] ?? '', 'attr'); ?>" alt="" />
 				</div>
 				<div class="col-10">
 					<p class="media-body pb-2 mb-0 lh-sm border-gray">
 						<?php if ($pauta['nome_pauta_fechada'] != NULL): ?>
 							<strong class="text-danger d-block">
-								Pauta fechada - <?= $pauta['nome_pauta_fechada']; ?>
+								Pauta fechada - <?= esc($pauta['nome_pauta_fechada']); ?>
 							</strong>
 						<?php endif; ?>
 						<strong class="d-block">
@@ -36,11 +36,11 @@ $filtroCategoriasVazio = ! empty($filtroCategoriasVazio);
 								<i class="bi bi-exclamation-circle-fill text-danger" style="font-size: 18px;"></i>
 							<?php endif; ?>
 							<?= app_time($pauta['criado'])->toLocalizedString('dd MMM yyyy'); ?> -
-							<?= $pauta['titulo']; ?>
+							<?= esc($pauta['titulo']); ?>
 						</strong>
-						<?= $pauta['texto']; ?><br/>
+						<?= esc($pauta['texto']); ?><br/>
 						<small class="badge bg-primary my-1 px-2 py-1">Sugerido:
-							<?= $pauta['apelido']; ?>
+							<?= esc($pauta['apelido']); ?>
 						</small>
 					<div class="d-flex flex-wrap gap-1 align-items-center">
 						<?php
@@ -51,7 +51,8 @@ $filtroCategoriasVazio = ! empty($filtroCategoriasVazio);
 							<?= $qcurt ?> <?= $qcurt === 1 ? 'curtida' : 'curtidas'; ?>
 						</span>
 						<a data-bs-toggle="modal" data-bs-target="#modalComentariosPauta" class="btn btn-outline-success btn-sm"
-						data-bs-texto="<?= $pauta['texto']; ?>" data-bs-pautas-id="<?= $pauta['id']; ?>" data-bs-imagem="<?= $pauta['imagem']; ?>"
+						data-bs-titulo="<?= esc($pauta['titulo'] ?? '', 'attr'); ?>"
+						data-bs-texto="<?= esc($pauta['texto'] ?? '', 'attr'); ?>" data-bs-pautas-id="<?= esc($pauta['id'], 'attr'); ?>" data-bs-imagem="<?= esc($pauta['imagem'] ?? '', 'attr'); ?>"
 							href="<?= site_url('colaboradores/pautas/detalhe/' . $pauta['id']); ?>"
 							target="_blank"><?= $qc ?> <?= $qc === 1 ? 'comentário' : 'comentários'; ?></a>
 						<a class="btn btn-outline-info btn-sm" href="<?= esc($pauta['link'] ?? '', 'attr'); ?>" target="_blank" rel="noopener noreferrer">Ler notícia
@@ -82,7 +83,7 @@ $filtroCategoriasVazio = ! empty($filtroCategoriasVazio);
 							Reserva</button>
 						<div class="text-center <?= ($pauta['reservado'] == null) ? ('collapse') : (''); ?>" id="div_tag_<?= $pauta['id']; ?>">
 							<label class="badge bg-primary badge-<?= $pauta['id']; ?>">
-								<?= $pauta['tag_fechamento']; ?>
+								<?= esc($pauta['tag_fechamento']); ?>
 							</label>
 						</div>
 					</small>

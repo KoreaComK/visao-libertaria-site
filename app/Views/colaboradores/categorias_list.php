@@ -286,7 +286,7 @@
 		fecharModalConfirmacaoCategoria();
 		$.ajax({
 			url: urlAcao + categoriaIdAcao,
-			type: 'get',
+			type: 'post',
 			headers: { 'X-Requested-With': 'XMLHttpRequest' },
 			dataType: 'json',
 			beforeSend: function () { $('#modal-loading').show(); },

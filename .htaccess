@@ -1,104 +1,28 @@
 # Disable directory browsing
 Options -Indexes
 
-<Files "cron_sugerir-categorias-pautas.php">
+# ----------------------------------------------------------------------
+# Bloqueio de arquivos sensíveis na raiz (DocumentRoot do projeto)
+# ----------------------------------------------------------------------
+# Crons CLI: não devem ser acessíveis via HTTP.
+<FilesMatch "(?i)^cron_.*\.php$">
 	<IfModule authz_core_module>
 		Require all denied
 	</IfModule>
 	<IfModule !authz_core_module>
 		Deny from all
 	</IfModule>
-</Files>
+</FilesMatch>
 
-<Files "cron_limpar-pautas-antigas.php">
+# Segredos, dependências e tooling de desenvolvimento.
+<FilesMatch "(?i)^(\.env.*|env|composer\.(json|lock)|docker-compose\.ya?ml|phpunit(\.xml|\.xml\.dist)?|\.phpunit\.result\.cache|spark|preload\.php|\.gitignore|\.gitattributes|\.editorconfig)$">
 	<IfModule authz_core_module>
 		Require all denied
 	</IfModule>
 	<IfModule !authz_core_module>
 		Deny from all
 	</IfModule>
-</Files>
-
-<Files "cron_limpar-thumbs-pautas-orfas.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_cachear-imagens-pautas.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_desmarcar-artigos-expirados.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_descartar-artigos-area-escrita.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_enviar-email-carteira-vazia.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_limpar-notificacoes-antigas.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_descartar-artigos-abandonados.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_captar-videos-youtube.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
-
-<Files "cron_avancar-artigos-publicados-youtube.php">
-	<IfModule authz_core_module>
-		Require all denied
-	</IfModule>
-	<IfModule !authz_core_module>
-		Deny from all
-	</IfModule>
-</Files>
+</FilesMatch>
 
 # ----------------------------------------------------------------------
 # Rewrite engine
@@ -114,6 +38,10 @@ Options -Indexes
 	# change the following line to match the subfolder you need.
 	# http://httpd.apache.org/docs/current/mod/mod_rewrite.html#rewritebase
 	# RewriteBase /
+
+	# Bloquear pastas internas via HTTP (PHP continua lendo pelo filesystem).
+	RewriteRule ^(?:app|writable|vendor|tests|build|builds)(?:/|$) - [F,L]
+	RewriteRule ^(?:\.git|\.github|\.cursor)(?:/|$) - [F,L]
 
 	# Redirect Trailing Slashes...
 	RewriteCond %{REQUEST_FILENAME} !-d

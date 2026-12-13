@@ -4,8 +4,10 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="csrf-header" content="<?= esc(csrf_header(), 'attr'); ?>">
+	<meta name="csrf-token" content="<?= esc(csrf_hash(), 'attr'); ?>">
 
-	<title><?= $_SESSION['site_config']['texto_nome']; ?></title>
+	<title><?= esc($_SESSION['site_config']['texto_nome'] ?? ''); ?></title>
 	<link rel="icon" type="image/x-icon"
 		href="<?= (file_exists('public/assets/favicon.ico')) ? (site_url('public/assets/favicon.ico')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>">
 	<!-- Favicon -->
@@ -167,24 +169,24 @@
 
 	<?php if (isset($meta) && is_array($meta)): ?>
 
-		<meta name="twitter:title" content="<?= $meta['title']; ?>">
-		<meta name="twitter:image" content="<?= $meta['image']; ?>">
-		<meta name="twitter:description" content="<?= $meta['description']; ?>">
+		<meta name="twitter:title" content="<?= esc($meta['title'] ?? '', 'attr'); ?>">
+		<meta name="twitter:image" content="<?= esc($meta['image'] ?? '', 'attr'); ?>">
+		<meta name="twitter:description" content="<?= esc($meta['description'] ?? '', 'attr'); ?>">
 
-		<meta property="og:title" content="<?= $meta['title']; ?>" />
-		<meta property="og:image" content="<?= $meta['image']; ?>" />
-		<meta property="og:description" content="<?= $meta['description']; ?>" />
+		<meta property="og:title" content="<?= esc($meta['title'] ?? '', 'attr'); ?>" />
+		<meta property="og:image" content="<?= esc($meta['image'] ?? '', 'attr'); ?>" />
+		<meta property="og:description" content="<?= esc($meta['description'] ?? '', 'attr'); ?>" />
 
 	<?php else: ?>
-		<meta name="twitter:title" content="<?= $_SESSION['site_config']['texto_nome']; ?>">
-		<meta name="twitter:description" content="<?= $_SESSION['site_config']['texto_rodape']; ?>">
+		<meta name="twitter:title" content="<?= esc($_SESSION['site_config']['texto_nome'] ?? '', 'attr'); ?>">
+		<meta name="twitter:description" content="<?= esc($_SESSION['site_config']['texto_rodape'] ?? '', 'attr'); ?>">
 		<meta name="twitter:image"
 			content="<?= (file_exists('public/assets/favicon.ico')) ? (site_url('public/assets/favicon.ico')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>">
 
-		<meta property="og:title" content="<?= $_SESSION['site_config']['texto_nome']; ?>" />
+		<meta property="og:title" content="<?= esc($_SESSION['site_config']['texto_nome'] ?? '', 'attr'); ?>" />
 		<meta property="og:image"
 			content="<?= (file_exists('public/assets/favicon.ico')) ? (site_url('public/assets/favicon.ico')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>" />
-		<meta property="og:description" content="<?= $_SESSION['site_config']['texto_rodape']; ?>" />
+		<meta property="og:description" content="<?= esc($_SESSION['site_config']['texto_rodape'] ?? '', 'attr'); ?>" />
 	<?php endif; ?>
 </head>
 
@@ -200,8 +202,8 @@
 							<a class="navbar-brand" href="<?= site_url('site'); ?>">
 								<img class="img-fluid logo"
 									src="<?= (file_exists('public/assets/favicon.ico')) ? (site_url('public/assets/favicon.ico')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>"
-									alt="<?= $_SESSION['site_config']['texto_nome']; ?>">
-								<div><?= $_SESSION['site_config']['texto_nome']; ?></div>
+									alt="<?= esc($_SESSION['site_config']['texto_nome'] ?? '', 'attr'); ?>">
+								<div><?= esc($_SESSION['site_config']['texto_nome'] ?? ''); ?></div>
 							</a>
 							<div class="collapse navbar-collapse" id="navbarSupportedContent">
 								<div id="gen-menu-contain" class="gen-menu-contain">
@@ -257,7 +259,7 @@
 									<div class="gen-account-holder">
 										<a href="javascript:void(0)" id="gen-user-btn" class="position-relative d-inline-block">
 											<img id="avatar_menu"
-												src="<?= $_SESSION['colaboradores']['avatar']; ?>"
+												src="<?= esc($_SESSION['colaboradores']['avatar'] ?? '', 'attr'); ?>"
 												class="rounded-circle">
 											<span class="avatar-recados-indicator position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle<?= $temRecados ? '' : ' d-none'; ?>">
 												<span class="visually-hidden">Novos recados</span>
@@ -352,8 +354,8 @@
 				<div class="col-md-6 col-lg-4 mb-4">
 					<img class="img-thumbnail rounded-circle mr-3" style="max-width: 3rem;" loading="lazy"
 						src="<?= (file_exists('public/assets/rodape.png')) ? (site_url('public/assets/rodape.png')) : ('https://yt3.googleusercontent.com/ytc/AIf8zZSU5BzsyFkBIMmIdu0lPTvOEIu6c2h3V_DRrviXcA=s176-c-k-c0x00ffffff-no-rj'); ?>" />
-					<span class="lead"><?= $_SESSION['site_config']['texto_nome']; ?></span>
-					<p class="mt-2 lh-sm fw-light"><?= $_SESSION['site_config']['texto_rodape']; ?></p>
+					<span class="lead"><?= esc($_SESSION['site_config']['texto_nome'] ?? ''); ?></span>
+					<p class="mt-2 lh-sm fw-light"><?= esc($_SESSION['site_config']['texto_rodape'] ?? ''); ?></p>
 				</div>
 
 				<!-- Footer Widget -->
@@ -380,7 +382,7 @@
 								<div class="col-6">
 									<ul class="nav flex-column">
 										<li class="nav-item"><a class="mb-2"
-												href="<?= site_url('site/pagina/' . $pagina['link']); ?>"><?= $pagina['titulo']; ?></a>
+												href="<?= site_url('site/pagina/' . rawurlencode((string) $pagina['link'])); ?>"><?= esc($pagina['titulo']); ?></a>
 										</li>
 									</ul>
 								</div>
@@ -456,6 +458,7 @@
 	</button>
 
 	<script defer src="<?= site_url('public/vendor/jquery/jquery.min.js'); ?>"></script>
+	<script defer src="<?= site_url('public/js/csrf-ajax.js'); ?>"></script>
 	<script defer src="<?= site_url('public/vendor/bootstrap/bootstrap.bundle.min.js'); ?>"></script>
 	<script defer src="<?= site_url('public/js/functions.js'); ?>"></script>
 	<script defer

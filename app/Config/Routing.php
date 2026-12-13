@@ -18,7 +18,7 @@ class Routing extends BaseRouting
 
     public string $defaultNamespace = 'App\Controllers';
 
-    public string $defaultController = 'Home';
+    public string $defaultController = 'Site';
 
     public string $defaultMethod = 'index';
 
@@ -26,7 +26,7 @@ class Routing extends BaseRouting
 
     public ?string $override404 = null;
 
-    public bool $autoRoute = true;
+    public bool $autoRoute = false;
 
     public bool $prioritize = false;
 

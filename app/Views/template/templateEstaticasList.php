@@ -19,7 +19,7 @@ use CodeIgniter\I18n\Time;
 			<?php foreach ($estaticasList['estaticas'] as $estatica): ?>
 				<tr>
 					<th scope="row">
-						<?= $estatica['titulo']; ?>
+						<?= esc($estatica['titulo']); ?>
 					</th>
 					<td>
 						<?= ($estatica['ativo'] == 'A') ? ('Ativo') : ('Inativo'); ?>
@@ -87,7 +87,7 @@ use CodeIgniter\I18n\Time;
 				$("#mi-modal").modal('hide');
 				$.ajax({
 					url: "<?php echo base_url('colaboradores/admin/paginasExcluir/'); ?>" + artigoId,
-					type: 'get',
+					type: 'post',
 					dataType: 'json',
 					data: {
 					},

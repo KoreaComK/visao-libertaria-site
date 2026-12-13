@@ -533,7 +533,7 @@ $metricas = $metricas ?? array(
 		}
 		$.ajax({
 			url: "<?php echo base_url('colaboradores/artigos/descartar/'); ?>" + artigoId,
-			type: 'get',
+			type: 'post',
 			dataType: 'json',
 			data: {},
 			beforeSend: function () { $('#modal-loading').show(); },

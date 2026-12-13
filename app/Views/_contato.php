@@ -128,6 +128,7 @@ $hcSiteKey = config('Hcaptcha')->siteKey ?? '';
 						</div>
 						<div class="card-body">
 							<form id="contato" method="post" action="<?= base_url('site/contato'); ?>">
+								<?= csrf_field(); ?>
 								<div class="mb-3">
 									<label class="form-label text-white-50 small" for="email">E-mail</label>
 									<input type="email" id="email" name="email"

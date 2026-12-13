@@ -67,6 +67,9 @@ class Admin extends BaseController
 			if (empty($valida->getErrors())) {
 				if ($this->request->getFiles()['estilos']->getSizeByUnit('kb') > 0) {
 					$file = $this->request->getFiles()['estilos'];
+					if (! $file->isValid() || $file->hasMoved()) {
+						return $retorno->retorno(false, 'Arquivo de estilos inválido ou já processado.', true);
+					}
 					$nome_arquivo = 'estilos.css';
 					if (!$file->move('public/assets', $nome_arquivo, true)) {
 						return $retorno->retorno(false, 'Erro ao subir o arquivo.', true);
@@ -74,6 +77,9 @@ class Admin extends BaseController
 				}
 				if ($this->request->getFiles()['rodape']->getSizeByUnit('kb') > 0) {
 					$file = $this->request->getFiles()['rodape'];
+					if (! $file->isValid() || $file->hasMoved()) {
+						return $retorno->retorno(false, 'Arquivo de rodapé inválido ou já processado.', true);
+					}
 					$nome_arquivo = 'rodape.png';
 					if (!$file->move('public/assets', $nome_arquivo, true)) {
 						return $retorno->retorno(false, 'Erro ao subir o arquivo.', true);
@@ -81,6 +87,9 @@ class Admin extends BaseController
 				}
 				if ($this->request->getFiles()['favicon']->getSizeByUnit('kb') > 0) {
 					$file = $this->request->getFiles()['favicon'];
+					if (! $file->isValid() || $file->hasMoved()) {
+						return $retorno->retorno(false, 'Arquivo de favicon inválido ou já processado.', true);
+					}
 					$nome_arquivo = 'favicon.ico';
 					if (!$file->move('public/assets', $nome_arquivo, true)) {
 						return $retorno->retorno(false, 'Erro ao subir o arquivo.', true);

@@ -61,7 +61,7 @@
 								<select class="form-select form-select-sm" name="atribuicao" id="atribuicao">
 									<option value="" selected>Todas</option>
 									<?php foreach ($atribuicoes as $atribuicao): ?>
-										<option value="<?= $atribuicao['id']; ?>"><?= $atribuicao['nome']; ?></option>
+										<option value="<?= esc($atribuicao['id'], 'attr'); ?>"><?= esc($atribuicao['nome']); ?></option>
 									<?php endforeach; ?>
 								</select>
 							</div>

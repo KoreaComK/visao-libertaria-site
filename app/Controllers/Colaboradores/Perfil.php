@@ -103,7 +103,10 @@ class Perfil extends BaseController
 			if (!empty($valida->getErrors())) {
 				return $retorno->retorno(false, $this->errosValidacao($valida), true);
 			}
-			$nome_arquivo = $session['id'] . '.' . $avatar->guessExtension();
+			if (! $avatar->isValid() || $avatar->hasMoved()) {
+				return $retorno->retorno(false, 'Arquivo de avatar inválido ou já processado.', true);
+			}
+			$nome_arquivo = $session['id'] . '.png';
 			if ($avatar->move('public/assets/avatars', $nome_arquivo, true)) {
 				$dados['avatar'] = base_url('public/assets/avatars/' . $nome_arquivo);
 				$session['avatar'] = $dados['avatar'];
@@ -544,14 +547,21 @@ class Perfil extends BaseController
 
 	private function salvarArquivoRemuneracao($arquivo, int $colaboradorId, string $competencia): ?array
 	{
-		$nomeOriginal = $arquivo->getClientName();
-		$ext = strtolower((string) $arquivo->guessExtension());
-		if ($ext === '') {
-			$ext = strtolower((string) $arquivo->getClientExtension());
-		}
-		if (!in_array($ext, ['pdf', 'jpg', 'jpeg', 'png'], true) || !$arquivo->isValid() || $arquivo->hasMoved()) {
+		if (! $arquivo->isValid() || $arquivo->hasMoved()) {
 			return null;
 		}
+
+		$nomeOriginal = $arquivo->getClientName();
+		$mime = strtolower((string) $arquivo->getMimeType());
+		$extPorMime = [
+			'application/pdf' => 'pdf',
+			'image/jpeg' => 'jpg',
+			'image/png' => 'png',
+		];
+		if (! isset($extPorMime[$mime])) {
+			return null;
+		}
+		$ext = $extPorMime[$mime];
 
 		$dir = WRITEPATH . 'uploads' . DIRECTORY_SEPARATOR . 'remuneracoes';
 		if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {

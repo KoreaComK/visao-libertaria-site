@@ -110,7 +110,7 @@ class Pautas extends BaseController
 			$validaFormularios = new \App\Libraries\ValidaFormularios();
 			$valida = $validaFormularios->validaFormularioPauta($post);
 			if (empty($valida->getErrors())) {
-				if (!is_array(@getimagesize($post['imagem']))) {
+				if (! $this->imagemUrlValida((string) ($post['imagem'] ?? ''))) {
 					$post['imagem'] = base_url('public/assets/imagem-default.png');
 				}
 				if (!$isAdmin && ($gerenciadorTextos->contaPalavras($post['texto']) > $data['config']['pauta_tamanho_maximo'] || $gerenciadorTextos->contaPalavras($post['texto']) < $data['config']['pauta_tamanho_minimo'])) {
@@ -125,10 +125,10 @@ class Pautas extends BaseController
 
 				$dados = array();
 				$dados['colaboradores_id'] = $session['id'];
-				$dados['link'] = htmlspecialchars($post['link'], ENT_QUOTES, 'UTF-8');
-				$dados['titulo'] = htmlspecialchars($post['titulo'], ENT_QUOTES, 'UTF-8');
-				$dados['texto'] = htmlspecialchars($post['texto'], ENT_QUOTES, 'UTF-8');
-				$dados['imagem'] = htmlspecialchars($post['imagem'], ENT_QUOTES, 'UTF-8');
+				$dados['link'] = $post['link'];
+				$dados['titulo'] = $post['titulo'];
+				$dados['texto'] = $post['texto'];
+				$dados['imagem'] = $post['imagem'];
 				if ($isAdmin && isset($post['redatores']) && $post['redatores'] !== "") {
 					$dados['redator_colaboradores_id'] = $post['redatores'];
 				}
@@ -170,12 +170,79 @@ class Pautas extends BaseController
 		$verifica->PermiteAcesso('1');
 		$retorno = new \App\Libraries\RetornoPadrao();
 		$post = service('request')->getPost();
-		if (is_array(@getimagesize($post['imagem']))) {
+		if ($this->imagemUrlValida((string) ($post['imagem'] ?? ''))) {
 			return $retorno->retorno(true, '', true);
-		} else {
-			return $retorno->retorno(false, 'A imagem não é válida.', true);
 		}
 
+		return $retorno->retorno(false, 'A imagem não é válida.', true);
+	}
+
+	/**
+	 * Aceita URL http/https pública (anti-SSRF) ou URL do próprio site.
+	 * URLs file://, localhost, IPs privados/reservados e esquemas inválidos são rejeitadas.
+	 */
+	private function urlImagemPermitida(string $url): ?string
+	{
+		$url = trim($url);
+		if ($url === '') {
+			return null;
+		}
+
+		foreach ([base_url(), site_url()] as $base) {
+			$base = rtrim((string) $base, '/');
+			if ($base !== '' && (str_starts_with($url, $base . '/') || $url === $base)) {
+				return $url;
+			}
+		}
+
+		return (new \App\Libraries\ExtratorMetadadosLink())->validarUrl($url);
+	}
+
+	private function imagemUrlValida(string $url): bool
+	{
+		$urlPermitida = $this->urlImagemPermitida($url);
+		if ($urlPermitida === null) {
+			return false;
+		}
+
+		$caminhoLocal = $this->caminhoLocalDeUrlPublica($urlPermitida);
+		if ($caminhoLocal !== null) {
+			return is_array(@getimagesize($caminhoLocal));
+		}
+
+		return is_array(@getimagesize($urlPermitida));
+	}
+
+	/**
+	 * Se a URL aponta para um arquivo sob public/ neste servidor, devolve o caminho local.
+	 */
+	private function caminhoLocalDeUrlPublica(string $url): ?string
+	{
+		foreach ([base_url(), site_url()] as $base) {
+			$base = rtrim((string) $base, '/');
+			if ($base === '' || ! str_starts_with($url, $base . '/')) {
+				continue;
+			}
+
+			$relativo = substr($url, strlen($base) + 1);
+			$relativo = explode('?', $relativo, 2)[0];
+			$relativo = rawurldecode($relativo);
+			$relativo = str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $relativo);
+
+			$candidato = rtrim(ROOTPATH, '/\\') . DIRECTORY_SEPARATOR . $relativo;
+			$real = realpath($candidato);
+			$publicRoot = realpath(ROOTPATH . 'public');
+			if ($real === false || $publicRoot === false) {
+				return null;
+			}
+
+			$prefixo = $publicRoot . DIRECTORY_SEPARATOR;
+			if ($real === $publicRoot || str_starts_with($real, $prefixo)) {
+				return $real;
+			}
+		}
+
+		return null;
 	}
 
 	public function detalhe($idPautas = null)
@@ -612,7 +679,7 @@ class Pautas extends BaseController
 					'id' => $pautasComentariosModel->getNovaUUID(),
 					'colaboradores_id' => $this->session->get('colaboradores')['id'],
 					'pautas_id' => $idPauta,
-					'comentario' => htmlspecialchars($post['comentario'], ENT_QUOTES, 'UTF-8'),
+					'comentario' => $post['comentario'],
 				];
 				$pautasComentariosModel->db->transStart();
 				$save = $pautasComentariosModel->insert($comentario);
@@ -635,7 +702,7 @@ class Pautas extends BaseController
 				$comentario = $pautasComentariosModel->find($post['id_comentario']);
 				if ($comentario !== null && $comentario['colaboradores_id'] == $this->session->get('colaboradores')['id']) {
 					$comentario['atualizado'] = $pautasComentariosModel->getNow();
-					$comentario['comentario'] = htmlspecialchars($post['comentario'], ENT_QUOTES, 'UTF-8');
+					$comentario['comentario'] = $post['comentario'];
 					$pautasComentariosModel->db->transStart();
 					$ok = $pautasComentariosModel->save($comentario);
 					$pautasComentariosModel->db->transComplete();

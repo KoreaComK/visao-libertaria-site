@@ -27,10 +27,10 @@ use CodeIgniter\I18n\Time;
 							<img id="avatar_menu" src="<?= esc(avatar_url($colaborador['avatar']), 'attr'); ?>" width="24" height="24"
 								class="rounded-circle">
 						<?php endif; ?>
-						<?= $colaborador['apelido']; ?>
+						<?= esc($colaborador['apelido']); ?>
 					</th>
 					<td>
-						<?= $colaborador['email']; ?>
+						<?= esc($colaborador['email']); ?>
 					</td>
 					<td>
 						<?php $nomesAtribuicoes = array_filter(explode(',', (string) ($colaborador['nomes_atribuicoes'] ?? ''))); ?>
@@ -38,7 +38,7 @@ use CodeIgniter\I18n\Time;
 							<?php if (!empty($nomesAtribuicoes)): ?>
 								<?php foreach ($nomesAtribuicoes as $nomeAtribuicao): ?>
 									<span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle">
-										<?= trim($nomeAtribuicao); ?>
+										<?= esc(trim($nomeAtribuicao)); ?>
 									</span>
 								<?php endforeach; ?>
 							<?php else: ?>

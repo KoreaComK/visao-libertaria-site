@@ -10,6 +10,15 @@ declare(strict_types=1);
 use CodeIgniter\Boot;
 use Config\Paths;
 
+// Bloqueia execução via HTTP (browser). Mantém CLI e o runner do Plesk
+// ("Executar um script PHP"), que pode aparecer como cgi/cgi-fcgi sem contexto web.
+$ehHttp = isset($_SERVER['REQUEST_METHOD'])
+	|| (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== '');
+if ($ehHttp) {
+	http_response_code(403);
+	exit('Somente tarefa agendada / CLI.');
+}
+
 $sapi = PHP_SAPI;
 $permitido = in_array($sapi, ['cli', 'phpdbg', 'cgi', 'cgi-fcgi'], true);
 if (! $permitido) {

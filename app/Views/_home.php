@@ -22,8 +22,8 @@
                      <div class="row align-items-center">
                         <div class="col-lg-6 text-white">
                            <h5 class="text-primary-color fw-bold" style="letter-spacing: 2px;">MAIS RECENTE</h5>
-                           <h1 class="display-3 fw-bold"><?= $video_destaque['nome']; ?></h1>
-                           <p><?= $video_destaque['titulo']; ?></p>
+                           <h1 class="display-3 fw-bold"><?= esc($video_destaque['nome']); ?></h1>
+                           <p><?= esc($video_destaque['titulo']); ?></p>
                         </div>
                         <div class="col-lg-6 d-flex justify-content-center align-items-center flex-column zoom-parent">
                            <a href="<?= cria_link_watch($video_destaque['video_id']); ?>"

@@ -24,22 +24,22 @@ use CodeIgniter\I18n\Time;
 			<?php foreach ($artigos as $artigo): ?>
 				<tr>
 					<th scope="row">
-						<a href="<?= site_url('colaboradores/artigos/detalhamento/' . rawurlencode((string) $artigo['id'])); ?>" target="_blank"><?= $artigo['titulo']; ?></a>
+						<a href="<?= site_url('colaboradores/artigos/detalhamento/' . rawurlencode((string) $artigo['id'])); ?>" target="_blank"><?= esc($artigo['titulo']); ?></a>
 					</th>
 					<td>
 						<?= app_time($artigo['criado'])->toLocalizedString('dd MMMM yyyy HH:mm:ss'); ?>
 					</td>
 					<td>
-						<?= $artigo['escrito']; ?>
+						<?= esc($artigo['escrito']); ?>
 					</td>
 					<td>
-						<?= $artigo['revisado']; ?>
+						<?= esc($artigo['revisado']); ?>
 					</td>
 					<td>
-						<?= $artigo['narrado']; ?>
+						<?= esc($artigo['narrado']); ?>
 					</td>
 					<td>
-						<?= $artigo['produzido']; ?>
+						<?= esc($artigo['produzido']); ?>
 					</td>
 					<td>
 						<?= number_format($artigo['total_pontuacao'], 1, ',', '.'); ?>
@@ -77,7 +77,7 @@ use CodeIgniter\I18n\Time;
 			<?php foreach ($usuarios as $usuario): ?>
 				<tr>
 					<th scope="row">
-						<?= $usuario['apelido']; ?>
+						<?= esc($usuario['apelido']); ?>
 						<?= ($usuario['endereco'] == NULL) ? ('*') : (''); ?>
 					</th>
 					<td>
@@ -161,7 +161,7 @@ $temRepasseElectrum = ($usuarios !== null && ! empty($usuarios))
 					</button>
 				</div>
 				<textarea id="repasse_electrum" class="form-control form-control-sm" <?= isset($pagamentos_id) ? ('disabled') : (''); ?>
-					rows="10"><?= $repasse_string; ?></textarea>
+					rows="10"><?= esc($repasse_string ?? ''); ?></textarea>
 			</div>
 		</div>
 	</div>

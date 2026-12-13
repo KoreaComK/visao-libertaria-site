@@ -72,10 +72,10 @@ $comentariosConfig = array_merge([
 				return;
 			}
 
-			$('.modalImagem').attr('src', trigger.getAttribute('data-bs-imagem'));
-			$('.modalTexto').html(trigger.getAttribute('data-bs-texto'));
-			$('.modalTitulo').html(trigger.getAttribute('data-bs-titulo'));
-			$('#idPauta').val(trigger.getAttribute('data-bs-pautas-id'));
+			$('.modalImagem').attr('src', trigger.getAttribute('data-bs-imagem') || '');
+			$('.modalTexto').text(trigger.getAttribute('data-bs-texto') || '');
+			$('.modalTitulo').text(trigger.getAttribute('data-bs-titulo') || '');
+			$('#idPauta').val(trigger.getAttribute('data-bs-pautas-id') || '');
 			getComentarios();
 		});
 	}

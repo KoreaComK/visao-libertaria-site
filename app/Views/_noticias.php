@@ -730,7 +730,7 @@ $pautaListMaxPalavrasModal = $pautaListAplicaLimitesModal ? (int) $config['pauta
 			var button = event.relatedTarget;
 			var recipient = button ? button.getAttribute('data-bs-pautas-id') : null;
 			var titulo = button ? button.getAttribute('data-bs-titulo-modal') : null;
-			$('#modalSugerirPautaTitulo').html(titulo || 'Cadastre uma pauta');
+			$('#modalSugerirPautaTitulo').text(titulo || 'Cadastre uma pauta');
 
 			if (recipient != null && recipient !== '') {
 				$('#modalSugerirPauta .btn-excluir').show();
@@ -778,8 +778,8 @@ $pautaListMaxPalavrasModal = $pautaListAplicaLimitesModal ? (int) $config['pauta
 				return;
 			}
 			$('.modalImagem').attr('src', button.getAttribute('data-bs-imagem') || '');
-			$('.modalTexto').html(button.getAttribute('data-bs-texto') || '');
-			$('.modalTitulo').html(button.getAttribute('data-bs-titulo') || '');
+			$('.modalTexto').text(button.getAttribute('data-bs-texto') || '');
+			$('.modalTitulo').text(button.getAttribute('data-bs-titulo') || '');
 			$('#idPauta').val(button.getAttribute('data-bs-pautas-id') || '');
 			if (typeof getComentarios === 'function') {
 				getComentarios();

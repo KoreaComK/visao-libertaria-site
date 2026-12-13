@@ -139,7 +139,7 @@
 															<input type="text" class="form-control form-control-sm" id="cron_hash"
 																name="cron_hash" required autocomplete="off"
 																placeholder="Cole o hash usado nas URLs do cron"
-																value="<?= (isset($dados['cron_hash'])) ? ($dados['cron_hash']) : (''); ?>">
+																value="<?= (isset($dados['cron_hash'])) ? esc($dados['cron_hash'], 'attr') : (''); ?>">
 															<small class="form-text text-muted">Ao alterar, atualize também a tarefa
 																agendada no servidor.</small>
 														</div>
@@ -162,7 +162,7 @@
 															<input type="text" class="form-control form-control-sm" id="pauta_bot_hash"
 																name="pauta_bot_hash" required autocomplete="off"
 																placeholder="Hash configurado no Ancapsubot"
-																value="<?= (isset($dados['pauta_bot_hash'])) ? ($dados['pauta_bot_hash']) : (''); ?>">
+																value="<?= (isset($dados['pauta_bot_hash'])) ? esc($dados['pauta_bot_hash'], 'attr') : (''); ?>">
 															<small class="form-text text-muted">Deve coincidir com a hash de acesso
 																configurada no Ancapsubot.</small>
 														</div>
@@ -216,7 +216,7 @@
 															<input type="number" class="form-control form-control-sm"
 																id="cron_pautas_data_delete_number" name="cron_pautas_data_delete_number"
 																required min="1" placeholder="Ex.: 30"
-																value="<?= (isset($dados['cron_pautas_data_delete'])) ? (explode(' ', $dados['cron_pautas_data_delete'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_pautas_data_delete'])) ? esc(explode(' ', $dados['cron_pautas_data_delete'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm" id="cron_pautas_data_delete_time"
@@ -241,7 +241,7 @@
 														pautas</label>
 													<input type="number" class="form-control form-control-sm" id="limite_pautas_diario"
 														name="limite_pautas_diario" required min="1" placeholder="Ex.: 5"
-														value="<?= (isset($dados['limite_pautas_diario'])) ? ($dados['limite_pautas_diario']) : (''); ?>">
+														value="<?= (isset($dados['limite_pautas_diario'])) ? esc($dados['limite_pautas_diario'], 'attr') : (''); ?>">
 													<small class="form-text text-muted">Máximo de pautas que um colaborador pode enviar
 														por dia.</small>
 												</div>
@@ -251,7 +251,7 @@
 														pautas</label>
 													<input type="number" class="form-control form-control-sm" id="limite_pautas_semanal"
 														name="limite_pautas_semanal" required min="1" placeholder="Ex.: 20"
-														value="<?= (isset($dados['limite_pautas_semanal'])) ? ($dados['limite_pautas_semanal']) : (''); ?>">
+														value="<?= (isset($dados['limite_pautas_semanal'])) ? esc($dados['limite_pautas_semanal'], 'attr') : (''); ?>">
 													<small class="form-text text-muted">Máximo de pautas por colaborador em uma
 														semana.</small>
 												</div>
@@ -261,7 +261,7 @@
 														(dias)</label>
 													<input type="number" class="form-control form-control-sm" id="pauta_dias_antigo"
 														name="pauta_dias_antigo" required min="0" placeholder="Ex.: 14"
-														value="<?= (isset($dados['pauta_dias_antigo'])) ? ($dados['pauta_dias_antigo']) : (''); ?>">
+														value="<?= (isset($dados['pauta_dias_antigo'])) ? esc($dados['pauta_dias_antigo'], 'attr') : (''); ?>">
 													<small class="form-text text-muted">Pautas mais antigas que esse valor (em dias)
 														são rejeitadas ou ignoradas conforme a regra do sistema.</small>
 												</div>
@@ -273,14 +273,14 @@
 													<label class="form-label" for="pauta_tamanho_minimo">Tamanho mínimo (palavras)</label>
 													<input type="number" class="form-control form-control-sm" id="pauta_tamanho_minimo"
 														name="pauta_tamanho_minimo" required min="1" placeholder="Ex.: 50"
-														value="<?= (isset($dados['pauta_tamanho_minimo'])) ? ($dados['pauta_tamanho_minimo']) : (''); ?>">
+														value="<?= (isset($dados['pauta_tamanho_minimo'])) ? esc($dados['pauta_tamanho_minimo'], 'attr') : (''); ?>">
 												</div>
 
 												<div class="mb-3">
 													<label class="form-label" for="pauta_tamanho_maximo">Tamanho máximo (palavras)</label>
 													<input type="number" class="form-control form-control-sm" id="pauta_tamanho_maximo"
 														name="pauta_tamanho_maximo" required min="1" placeholder="Ex.: 800"
-														value="<?= (isset($dados['pauta_tamanho_maximo'])) ? ($dados['pauta_tamanho_maximo']) : (''); ?>">
+														value="<?= (isset($dados['pauta_tamanho_maximo'])) ? esc($dados['pauta_tamanho_maximo'], 'attr') : (''); ?>">
 												</div>
 
 												<div class="d-sm-flex justify-content-end">
@@ -342,7 +342,7 @@
 																id="cron_artigos_teoria_desmarcar_data_revisao_number"
 																name="cron_artigos_teoria_desmarcar_data_revisao_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_artigos_teoria_desmarcar_data_revisao'])) ? (explode(' ', $dados['cron_artigos_teoria_desmarcar_data_revisao'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_artigos_teoria_desmarcar_data_revisao'])) ? esc(explode(' ', $dados['cron_artigos_teoria_desmarcar_data_revisao'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -367,7 +367,7 @@
 																id="cron_artigos_teoria_desmarcar_data_narracao_number"
 																name="cron_artigos_teoria_desmarcar_data_narracao_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_artigos_teoria_desmarcar_data_narracao'])) ? (explode(' ', $dados['cron_artigos_teoria_desmarcar_data_narracao'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_artigos_teoria_desmarcar_data_narracao'])) ? esc(explode(' ', $dados['cron_artigos_teoria_desmarcar_data_narracao'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -392,7 +392,7 @@
 																id="cron_artigos_teoria_desmarcar_data_producao_number"
 																name="cron_artigos_teoria_desmarcar_data_producao_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_artigos_teoria_desmarcar_data_producao'])) ? (explode(' ', $dados['cron_artigos_teoria_desmarcar_data_producao'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_artigos_teoria_desmarcar_data_producao'])) ? esc(explode(' ', $dados['cron_artigos_teoria_desmarcar_data_producao'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -419,7 +419,7 @@
 																id="cron_artigos_noticia_desmarcar_data_revisao_number"
 																name="cron_artigos_noticia_desmarcar_data_revisao_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_artigos_noticia_desmarcar_data_revisao'])) ? (explode(' ', $dados['cron_artigos_noticia_desmarcar_data_revisao'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_artigos_noticia_desmarcar_data_revisao'])) ? esc(explode(' ', $dados['cron_artigos_noticia_desmarcar_data_revisao'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -444,7 +444,7 @@
 																id="cron_artigos_noticia_desmarcar_data_narracao_number"
 																name="cron_artigos_noticia_desmarcar_data_narracao_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_artigos_noticia_desmarcar_data_narracao'])) ? (explode(' ', $dados['cron_artigos_noticia_desmarcar_data_narracao'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_artigos_noticia_desmarcar_data_narracao'])) ? esc(explode(' ', $dados['cron_artigos_noticia_desmarcar_data_narracao'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -469,7 +469,7 @@
 																id="cron_artigos_noticia_desmarcar_data_producao_number"
 																name="cron_artigos_noticia_desmarcar_data_producao_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_artigos_noticia_desmarcar_data_producao'])) ? (explode(' ', $dados['cron_artigos_noticia_desmarcar_data_producao'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_artigos_noticia_desmarcar_data_producao'])) ? esc(explode(' ', $dados['cron_artigos_noticia_desmarcar_data_producao'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -495,7 +495,7 @@
 															<input type="number" class="form-control form-control-sm"
 																id="artigo_tempo_bloqueio_number" name="artigo_tempo_bloqueio_number" required
 																min="1" placeholder="Quantidade"
-																value="<?= (isset($dados['artigo_tempo_bloqueio'])) ? (explode(' ', $dados['artigo_tempo_bloqueio'])[0]) : (''); ?>">
+																value="<?= (isset($dados['artigo_tempo_bloqueio'])) ? esc(explode(' ', $dados['artigo_tempo_bloqueio'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm" id="artigo_tempo_bloqueio_time"
@@ -521,7 +521,7 @@
 															<input type="number" class="form-control form-control-sm"
 																id="cron_artigos_descartar_data_number" name="cron_artigos_descartar_data_number"
 																required min="1" placeholder="Ex.: 90"
-																value="<?= (isset($dados['cron_artigos_descartar_data'])) ? (explode(' ', $dados['cron_artigos_descartar_data'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_artigos_descartar_data'])) ? esc(explode(' ', $dados['cron_artigos_descartar_data'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm" id="cron_artigos_descartar_data_time"
@@ -544,7 +544,7 @@
 														(palavras)</label>
 													<input type="number" class="form-control form-control-sm" id="artigo_tamanho_minimo"
 														name="artigo_tamanho_minimo" required min="1" placeholder="Ex.: 400"
-														value="<?= (isset($dados['artigo_tamanho_minimo'])) ? ($dados['artigo_tamanho_minimo']) : (''); ?>">
+														value="<?= (isset($dados['artigo_tamanho_minimo'])) ? esc($dados['artigo_tamanho_minimo'], 'attr') : (''); ?>">
 												</div>
 
 												<div class="mb-3">
@@ -552,7 +552,7 @@
 														(palavras)</label>
 													<input type="number" class="form-control form-control-sm" id="artigo_tamanho_maximo"
 														name="artigo_tamanho_maximo" required min="1" placeholder="Ex.: 5000"
-														value="<?= (isset($dados['artigo_tamanho_maximo'])) ? ($dados['artigo_tamanho_maximo']) : (''); ?>">
+														value="<?= (isset($dados['artigo_tamanho_maximo'])) ? esc($dados['artigo_tamanho_maximo'], 'attr') : (''); ?>">
 												</div>
 
 												<div class="d-sm-flex justify-content-end">
@@ -619,7 +619,7 @@
 															<label class="form-label" for="anti_ia_termos">Termos e critérios</label>
 															<textarea class="form-control form-control-sm" id="anti_ia_termos"
 																name="anti_ia_termos" rows="8"
-																placeholder="Um termo ou critério por linha, conforme a regra do sistema"><?= (isset($dados['anti_ia_termos'])) ? ($dados['anti_ia_termos']) : (''); ?></textarea>
+																placeholder="Um termo ou critério por linha, conforme a regra do sistema"><?= (isset($dados['anti_ia_termos'])) ? esc($dados['anti_ia_termos']) : (''); ?></textarea>
 															<small class="form-text text-muted">Texto usado na verificação anti-IA;
 																ajuste conforme a implementação do site.</small>
 														</div>
@@ -630,7 +630,7 @@
 																<input type="number" class="form-control form-control-sm"
 																	id="anti_ia_limite_minimo" name="anti_ia_limite_minimo" required min="0"
 																	step="1" placeholder="Ex.: 0"
-																	value="<?= (isset($dados['anti_ia_limite_minimo'])) ? ($dados['anti_ia_limite_minimo']) : (''); ?>">
+																	value="<?= (isset($dados['anti_ia_limite_minimo'])) ? esc($dados['anti_ia_limite_minimo'], 'attr') : (''); ?>">
 															</div>
 															<div class="col-sm-6">
 																<label class="form-label" for="anti_ia_limite_maximo">Limite máximo
@@ -638,7 +638,7 @@
 																<input type="number" class="form-control form-control-sm"
 																	id="anti_ia_limite_maximo" name="anti_ia_limite_maximo" required min="0"
 																	step="1" placeholder="Ex.: 100"
-																	value="<?= (isset($dados['anti_ia_limite_maximo'])) ? ($dados['anti_ia_limite_maximo']) : (''); ?>">
+																	value="<?= (isset($dados['anti_ia_limite_maximo'])) ? esc($dados['anti_ia_limite_maximo'], 'attr') : (''); ?>">
 															</div>
 														</div>
 														<div class="d-sm-flex justify-content-end mt-3">
@@ -674,7 +674,7 @@
 													<input type="email" class="form-control form-control-sm" id="contato_email"
 														name="contato_email" required autocomplete="email" inputmode="email"
 														placeholder="contato@exemplo.org"
-														value="<?= (isset($dados['contato_email'])) ? ($dados['contato_email']) : (''); ?>">
+														value="<?= (isset($dados['contato_email'])) ? esc($dados['contato_email'], 'attr') : (''); ?>">
 													<small class="form-text text-muted">E-mail que recebe as mensagens enviadas pelo
 														site.</small>
 												</div>
@@ -683,7 +683,7 @@
 													<input type="text" class="form-control form-control-sm" id="contato_email_copia"
 														name="contato_email_copia" required autocomplete="off"
 														placeholder="copia1@exemplo.org, copia2@exemplo.org"
-														value="<?= (isset($dados['contato_email_copia'])) ? ($dados['contato_email_copia']) : (''); ?>">
+														value="<?= (isset($dados['contato_email_copia'])) ? esc($dados['contato_email_copia'], 'attr') : (''); ?>">
 													<small class="form-text text-muted">Separe vários endereços com vírgula.</small>
 												</div>
 												<div class="d-sm-flex justify-content-end">
@@ -734,7 +734,7 @@
 																id="cron_notificacoes_data_visualizado_number"
 																name="cron_notificacoes_data_visualizado_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_notificacoes_data_visualizado'])) ? (explode(' ', $dados['cron_notificacoes_data_visualizado'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_notificacoes_data_visualizado'])) ? esc(explode(' ', $dados['cron_notificacoes_data_visualizado'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -766,7 +766,7 @@
 																id="cron_notificacoes_data_cadastrado_number"
 																name="cron_notificacoes_data_cadastrado_number" required min="1"
 																placeholder="Quantidade"
-																value="<?= (isset($dados['cron_notificacoes_data_cadastrado'])) ? (explode(' ', $dados['cron_notificacoes_data_cadastrado'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_notificacoes_data_cadastrado'])) ? esc(explode(' ', $dados['cron_notificacoes_data_cadastrado'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm"
@@ -795,7 +795,7 @@
 															<input type="number" class="form-control form-control-sm"
 																id="cron_email_carteira_data_number" name="cron_email_carteira_data_number"
 																required min="1" placeholder="Ex.: 3"
-																value="<?= (isset($dados['cron_email_carteira_data'])) ? (explode(' ', $dados['cron_email_carteira_data'])[0]) : (''); ?>">
+																value="<?= (isset($dados['cron_email_carteira_data'])) ? esc(explode(' ', $dados['cron_email_carteira_data'])[0], 'attr') : (''); ?>">
 														</div>
 														<div class="col-md-4">
 															<select class="form-select form-select-sm" id="cron_email_carteira_data_time"

@@ -35,11 +35,11 @@
 					<td>
 						<a href="<?= site_url('colaboradores/artigos/detalhamento/' . $artigo['id']) ?>"
 							class="fw-semibold small text-decoration-none btn-tooltip <?= ($artigo['anti_ia_contador'] >= $antiIaLimiteMax) ? ('text-danger') : (($artigo['anti_ia_contador'] >= $antiIaLimiteMin && $artigo['anti_ia_contador'] < $antiIaLimiteMax) ? ('text-warning') : ('')); ?>"
-							data-toggle="tooltip" data-placement="top" title="<?= ($artigo['anti_ia_contador'] >= $antiIaLimiteMax) ? ('Texto com alto risco de ser escrito por I.A.') : (($artigo['anti_ia_contador'] >= $antiIaLimiteMin && $artigo['anti_ia_contador'] < $antiIaLimiteMax) ? ('Texto possivelmente escrito por I.A.') : ('')); ?>"><?= $artigo['titulo']; ?></a>
+							data-toggle="tooltip" data-placement="top" title="<?= ($artigo['anti_ia_contador'] >= $antiIaLimiteMax) ? ('Texto com alto risco de ser escrito por I.A.') : (($artigo['anti_ia_contador'] >= $antiIaLimiteMin && $artigo['anti_ia_contador'] < $antiIaLimiteMax) ? ('Texto possivelmente escrito por I.A.') : ('')); ?>"><?= esc($artigo['titulo']); ?></a>
 					</td>
 					<td class="small">
 						<a class="text-decoration-none"
-							href="<?= site_url('site/escritor/' . urlencode($artigo['escrito'])); ?>"><?= $artigo['escrito']; ?></a>
+							href="<?= site_url('site/escritor/' . rawurlencode((string) $artigo['escrito'])); ?>"><?= esc($artigo['escrito']); ?></a>
 					</td>
 					<td>
 						<span
@@ -47,7 +47,7 @@
 					</td>
 					<td>
 						<span
-							class="badge text-bg-<?= $artigo['cor']; ?> bg-opacity-10 text-<?= $artigo['cor']; ?>"><?= ($artigo['marcado'] != NULL) ? ($artigo['marcado']) : ('Disponível'); ?></span>
+							class="badge text-bg-<?= esc($artigo['cor'] ?? '', 'attr'); ?> bg-opacity-10 text-<?= esc($artigo['cor'] ?? '', 'attr'); ?>"><?= ($artigo['marcado'] != NULL) ? esc($artigo['marcado']) : ('Disponível'); ?></span>
 					</td>
 					<td class="small text-muted">
 						<div class="text-nowrap">Últ. Atual.<?= app_time($artigo['atualizado'])->toLocalizedString('dd MMM yyyy'); ?></div>
@@ -148,5 +148,5 @@
 		});
 	});
 
-	$('.fase-producao-nome').html('<?= $atualizar['nome']; ?>');
+	$('.fase-producao-nome').text(<?= json_encode($atualizar['nome'] ?? '', JSON_UNESCAPED_UNICODE); ?>);
 </script>

@@ -18,10 +18,10 @@ use CodeIgniter\I18n\Time;
 			<?php foreach ($colaboradoresHistoricosList['colaboradoresHistoricos'] as $colaboradorHistorico): ?>
 				<tr>
 					<th scope="row">
-						<?= $colaboradorHistorico['acao']; ?>
+						<?= esc($colaboradorHistorico['acao']); ?>
 					</th>
 					<td>
-						<?= $colaboradorHistorico['objeto']; ?>
+						<?= esc($colaboradorHistorico['objeto']); ?>
 					</td>
 					<td>
 						<?= $colaboradorHistorico['objeto_id'] ?>

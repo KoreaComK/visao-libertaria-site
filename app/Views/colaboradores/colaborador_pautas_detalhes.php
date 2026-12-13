@@ -7,11 +7,11 @@
 <div class="container-fluid py-3">
 	<div class="container d-flex justify-content-center">
 		<div class="col-lg-8">
-			<h1 class="display-2"><?= $pauta['titulo']; ?></h1>
+			<h1 class="display-2"><?= esc($pauta['titulo']); ?></h1>
 
 			<div class="bg-image hover-zoom rounded-6">
 				<img class="w-100 img-fluid" height="auto" style="max-height:22rem; object-fit: cover;"
-					src="<?= $pauta['imagem'] ?>"></img>
+					src="<?= esc($pauta['imagem'] ?? '', 'attr'); ?>" alt="<?= esc($pauta['titulo'] ?? '', 'attr'); ?>">
 				<div class="card-img-overlay d-flex flex-column p-3 p-sm-4"
 					style="background-color: rgba(0, 0, 0, 0.3);">
 				</div>
@@ -19,7 +19,7 @@
 			<div class="position-relative mb-3">
 				<div class="pt-3 pb-3">
 					<div>
-						<div><?= str_replace("\n", '<br/>', $pauta['texto']); ?></div>
+						<div><?= nl2br(esc($pauta['texto'] ?? '')); ?></div>
 					</div>
 				</div>
 			</div>

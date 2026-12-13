@@ -8,6 +8,7 @@ use App\Models\ColaboradoresModel;
 use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
+use CodeIgniter\I18n\Time;
 
 class AuthCookieFilter implements FilterInterface
 {
@@ -64,23 +65,50 @@ class AuthCookieFilter implements FilterInterface
 		}
 
 		$colaborador = $colaborador[0];
+
+		if ($colaborador['excluido'] !== null) {
+			delete_cookie('hash');
+			return false;
+		}
+		if ($colaborador['confirmado_data'] === null) {
+			delete_cookie('hash');
+			return false;
+		}
+		if (($colaborador['bloqueado'] ?? 'N') !== 'N') {
+			delete_cookie('hash');
+			return false;
+		}
+		if (
+			$colaborador['strike_data'] !== null
+			&& Time::parse($colaborador['strike_data'])->difference(Time::parse(Time::now()))->seconds < 0
+		) {
+			delete_cookie('hash');
+			return false;
+		}
+
+		$atribuicoesModel = new ColaboradoresAtribuicoesModel();
+		$atribuicoes = $atribuicoesModel->getAtribuicoesColaborador($colaborador['id']);
+		if (empty($atribuicoes)) {
+			delete_cookie('hash');
+			return false;
+		}
+
+		$permissoes = [];
+		foreach ($atribuicoes as $atribuicao) {
+			$permissoes[] = $atribuicao['atribuicoes_id'];
+		}
+
 		$estruturaSession = [
 			'colaboradores' => [
 				'id' => $colaborador['id'],
 				'nome' => $colaborador['apelido'],
 				'email' => $colaborador['email'],
 				'avatar' => avatar_url($colaborador['avatar']),
-				'permissoes' => [],
+				'permissoes' => $permissoes,
 			],
 		];
 
-		$permissoes = [];
-		$atribuicoesModel = new ColaboradoresAtribuicoesModel();
-		$atribuicoes = $atribuicoesModel->getAtribuicoesColaborador($colaborador['id']);
-		foreach ($atribuicoes as $atribuicao) {
-			$permissoes[] = $atribuicao['atribuicoes_id'];
-		}
-		$estruturaSession['colaboradores']['permissoes'] = $permissoes;
+		$session->regenerate(true);
 
 		$historico = new ColaboradoresHistoricos();
 		$historico->cadastraHistorico($colaborador['id'], 'acessar', null, null);

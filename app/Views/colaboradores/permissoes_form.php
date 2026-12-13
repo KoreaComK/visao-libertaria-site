@@ -470,7 +470,7 @@ use CodeIgniter\I18n\Time;
 			url: "<?php echo base_url('colaboradores/admin/historico'); ?>",
 			type: 'get',
 			dataType: 'html',
-			data: { apelido: '<?= $colaboradores['id']; ?>' },
+			data: { apelido: <?= json_encode((string) ($colaboradores['id'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?> },
 			beforeSend: function () {
 				$('#modal-loading').show();
 				$('.historicos-list').html('<div class="small text-muted">Carregando historico...</div>');

@@ -344,8 +344,9 @@ class Site extends BaseController
 		// Retornar apenas os vídeos em HTML para o infinite scroll
 		$html = '';
 		foreach ($videos as $video) {
-			$titulo = htmlspecialchars($video['titulo'] ?? '', ENT_QUOTES, 'UTF-8');
-			$projeto_nome = htmlspecialchars($video['projeto_nome'] ?? 'Projeto', ENT_QUOTES, 'UTF-8');
+			$titulo = esc($video['titulo'] ?? '');
+			$projeto_nome = esc($video['projeto_nome'] ?? 'Projeto');
+			$tituloAttr = esc($video['titulo'] ?? '', 'attr');
 			$video_id = $video['video_id'] ?? '';
 			$publicado = $video['publicado'] ?? '';
 			$ehShort = !empty($video['short']);
@@ -353,10 +354,10 @@ class Site extends BaseController
 			$html .= '<div class="col-lg-3 col-md-4 col-sm-6 mb-4">';
 			$html .= '<div class="card video-card h-100">';
 			$html .= '<div class="video-thumbnail">';
-			$html .= '<img src="' . cria_url_thumb($video_id) . '" alt="' . $titulo . '" class="card-img-top">';
+			$html .= '<img src="' . esc(cria_url_thumb($video_id), 'attr') . '" alt="' . $tituloAttr . '" class="card-img-top">';
 			$html .= '<div class="play-overlay">';
 			$html .= '<i class="bi bi-play-circle-fill play-icon"></i>';
-			$html .= '<a href="' . cria_link_watch($video_id) . '" class="gen-video-popup" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></a>';
+			$html .= '<a href="' . esc(cria_link_watch($video_id), 'attr') . '" class="gen-video-popup" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></a>';
 			$html .= '</div>';
 			if ($ehShort) {
 				$html .= '<span class="short-badge">Short</span>';
@@ -367,7 +368,7 @@ class Site extends BaseController
 			$html .= '<h6 class="card-title">' . $titulo . '</h6>';
 			$html .= '<p class="card-text text-muted small">' . date('d/m/Y', strtotime($publicado)) . '</p>';
 			$html .= '<div class="mt-auto">';
-			$html .= '<a href="' . cria_link_watch($video_id) . '" class="gen-button gen-video-popup">';
+			$html .= '<a href="' . esc(cria_link_watch($video_id), 'attr') . '" class="gen-button gen-video-popup">';
 			$html .= '<div class="gen-button-block">';
 			$html .= '<span class="gen-button-line-left"></span>';
 			$html .= '<span class="gen-button-text">Assistir</span>';
@@ -420,7 +421,7 @@ class Site extends BaseController
 					$gravar['apelido'] = $post['apelido'];
 					$gravar['email'] = $post['email'];
 					$gravar['senha'] = hash('sha256', $post['senha']);
-					$gravar['confirmacao_hash'] = hash('sha256', $post['email'] . rand() . $post['senha']);
+					$gravar['confirmacao_hash'] = $this->geraTokenConfirmacao();
 					$colaboradoresModel->save($gravar);
 					$enviaEmail = new \App\Libraries\EnviaEmail();
 					$enviaEmail->enviaEmail($gravar['email'], 'VISÃO LIBERTÁRIA - CONFIRMAR SEU E-MAIL', $enviaEmail->getMensagemCadastro($gravar['confirmacao_hash']));
@@ -486,7 +487,7 @@ class Site extends BaseController
 						return $retorno->retorno(false, 'Você não resolveu corretamente o Captcha.', true);
 					} else {
 						$gravar = array();
-						$gravar['confirmacao_hash'] = hash('sha256', $colaborador['email'] . rand() . $colaborador['senha']);
+						$gravar['confirmacao_hash'] = $this->geraTokenConfirmacao();
 						$gravar['id'] = $colaborador['id'];
 						$colaboradoresModel->save($gravar);
 						$enviaEmail = new \App\Libraries\EnviaEmail();
@@ -548,7 +549,7 @@ class Site extends BaseController
 		if ($this->request->isAJAX() && $hash == null) {
 			$colaboradores = $this->session->get('colaboradores');
 			$colaborador = $colaboradoresModel->find($colaboradores['id']);
-			$colaborador['confirmacao_hash'] = hash('sha256', $colaborador['email'] . rand() . $colaborador['senha']);
+			$colaborador['confirmacao_hash'] = $this->geraTokenConfirmacao();
 			$colaboradoresModel->save($colaborador);
 			$enviaEmail = new \App\Libraries\EnviaEmail();
 			$enviaEmail->enviaEmail($colaborador['email'], 'VISÃO LIBERTÁRIA - EXCLUSÃO DEFINITIVA DE CONTA', $enviaEmail->getMensagemExcluirConta($colaborador['confirmacao_hash']));
@@ -649,6 +650,7 @@ class Site extends BaseController
 					}
 					$estrutura_session['colaboradores']['permissoes'] = $permissoes;
 
+					$this->session->regenerate(true);
 					$this->session->set($estrutura_session);
 
 					$colaboradoresHistorico = new \App\Libraries\ColaboradoresHistoricos();
@@ -673,9 +675,10 @@ class Site extends BaseController
 			}
 		} else {
 			$get = service('request')->getGet();
-			$urlDestino = 'colaboradores/perfil';
-			if (!empty($get) && isset($get['url']) && str_contains($get['url'], site_url())) {
-				$urlDestino = $get['url'];
+			$urlDestino = site_url('colaboradores/perfil');
+			$urlSegura = $this->urlInternaSegura($get['url'] ?? null);
+			if ($urlSegura !== null) {
+				$urlDestino = $urlSegura;
 			}
 
 			$colaboradorSession = $this->session->get('colaboradores');
@@ -683,13 +686,9 @@ class Site extends BaseController
 				return redirect()->to($urlDestino);
 			}
 
-			$url = false;
-			if (!empty($get) && isset($get['url']) && str_contains($get['url'], site_url())) {
-				$url = $get['url'];
-			}
 			$params = ['openLogin' => '1'];
-			if ($url !== false) {
-				$params['url'] = $url;
+			if ($urlSegura !== null) {
+				$params['url'] = $urlSegura;
 			}
 			return redirect()->to(site_url('site') . '?' . http_build_query($params));
 		}
@@ -699,13 +698,14 @@ class Site extends BaseController
 	{
 		helper('cookie');
 		$this->session->remove('colaboradores');
-		$link = base_url() . 'site';
-		$get = $this->request->getGet();
-		if (!empty($get)) {
-			$link .= '?url=' . $get['url'];
-		} else {
-			delete_cookie('hash');
+		delete_cookie('hash');
+
+		$link = site_url('site');
+		$urlSegura = $this->urlInternaSegura($this->request->getGet('url'));
+		if ($urlSegura !== null) {
+			$link .= '?url=' . rawurlencode($urlSegura);
 		}
+
 		return redirect()->to($link)->withCookies();
 	}
 
@@ -733,7 +733,9 @@ class Site extends BaseController
 					$inserir['email'] = $post['email'];
 					$inserir['contatos_assuntos_id'] = $post['select-assunto'];
 					if ($post['select-assunto'] == '2') {
-						$inserir['descricao'] = "Rede social que sofreu banimento: " . $post['redesocial'] . "<br/>Perfil banido: " . $post['perfil'] . "<br/>" . $post['mensagem'];
+						$inserir['descricao'] = "Rede social que sofreu banimento: " . $post['redesocial']
+							. "\nPerfil banido: " . $post['perfil']
+							. "\n" . $post['mensagem'];
 					} else {
 						$inserir['descricao'] = $post['mensagem'];
 					}
@@ -1149,6 +1151,37 @@ class Site extends BaseController
 		} else {
 			return false;
 		}
+	}
+
+	/**
+	 * Token opaco para confirmação / reset / exclusão (não usa rand()).
+	 */
+	private function geraTokenConfirmacao(): string
+	{
+		return bin2hex(random_bytes(32));
+	}
+
+	/**
+	 * Aceita apenas URLs que começam com site_url()/base_url() (anti open-redirect).
+	 */
+	private function urlInternaSegura(?string $url): ?string
+	{
+		$url = trim((string) $url);
+		if ($url === '') {
+			return null;
+		}
+
+		foreach ([site_url(), base_url()] as $base) {
+			$base = rtrim((string) $base, '/');
+			if ($base === '') {
+				continue;
+			}
+			if ($url === $base || str_starts_with($url, $base . '/') || str_starts_with($url, $base . '?')) {
+				return $url;
+			}
+		}
+
+		return null;
 	}
 
 	private function secured_encrypt($string)

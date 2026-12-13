@@ -364,7 +364,7 @@
 				}
 				$.ajax({
 					url: contatosExcluirBase + idUm,
-					type: 'get',
+					type: 'post',
 					dataType: 'json',
 					beforeSend: function () { $('#modal-loading').show(); },
 					complete: function () { $('#modal-loading').hide(); },

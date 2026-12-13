@@ -19,14 +19,14 @@
 							<label class="form-label small text-muted mb-1" for="titulo">Título do pagamento</label>
 							<input type="text" class="form-control form-control-sm" id="titulo"
 								placeholder="Caso não seja informado nenhum título, será o mês/ano corrente" name="titulo"
-								value="<?= (isset($pagamentos)) ? ($pagamentos['titulo']) : (''); ?>" <?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
+								value="<?= (isset($pagamentos)) ? esc($pagamentos['titulo'], 'attr') : (''); ?>" <?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 						</div>
 						<div class="col-12 col-lg-4">
 							<label class="form-label small text-muted mb-1" for="quantidade_bitcoin">Qtde. Bitcoin</label>
 							<div class="input-group input-group-sm">
 								<input type="number" min="0" step="0.00000001" class="form-control" id="quantidade_bitcoin"
 									name="quantidade_bitcoin" placeholder="0,12345678" required
-									value="<?= (isset($pagamentos)) ? ($pagamentos['quantidade_bitcoin']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['quantidade_bitcoin'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 								<?php if (!isset($pagamentos)): ?>
 									<button type="button" class="btn btn-outline-secondary" id="btn_abrir_calc_btc"
@@ -46,28 +46,28 @@
 								<label class="form-label small text-muted mb-1" for="multiplicador_escrito">Escrito</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_escrito" placeholder="Mult."
 									required name="multiplicador_escrito" value="100"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_escrito']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_escrito'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 							<div class="col-12 col-sm-6 col-lg-3">
 								<label class="form-label small text-muted mb-1" for="multiplicador_revisado">Revisado</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_revisado" placeholder="Mult."
 									required name="multiplicador_revisado" value="100"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_revisado']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_revisado'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 							<div class="col-12 col-sm-6 col-lg-3">
 								<label class="form-label small text-muted mb-1" for="multiplicador_narrado">Narrado</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_narrado" placeholder="Mult."
 									required name="multiplicador_narrado" value="100"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_narrado']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_narrado'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 							<div class="col-12 col-sm-6 col-lg-3">
 								<label class="form-label small text-muted mb-1" for="multiplicador_produzido">Produzido</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_produzido" placeholder="Mult."
 									required name="multiplicador_produzido" value="150"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_produzido']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_produzido'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 						</div>
@@ -80,28 +80,28 @@
 								<label class="form-label small text-muted mb-1" for="multiplicador_escrito_noticia">Escrito</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_escrito_noticia" placeholder="Mult."
 									required name="multiplicador_escrito_noticia" value="100"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_escrito_noticia']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_escrito_noticia'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 							<div class="col-12 col-sm-6 col-lg-3">
 								<label class="form-label small text-muted mb-1" for="multiplicador_revisado_noticia">Revisado</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_revisado_noticia"
 									placeholder="Mult." required name="multiplicador_revisado_noticia" value="100"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_revisado_noticia']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_revisado_noticia'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 							<div class="col-12 col-sm-6 col-lg-3">
 								<label class="form-label small text-muted mb-1" for="multiplicador_narrado_noticia">Narrado</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_narrado_noticia" placeholder="Mult."
 									required name="multiplicador_narrado_noticia" value="100"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_narrado_noticia']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_narrado_noticia'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 							<div class="col-12 col-sm-6 col-lg-3">
 								<label class="form-label small text-muted mb-1" for="multiplicador_produzido_noticia">Produzido</label>
 								<input type="number" class="form-control form-control-sm" id="multiplicador_produzido_noticia"
 									placeholder="Mult." required name="multiplicador_produzido_noticia" value="150"
-									value="<?= (isset($pagamentos)) ? ($pagamentos['multiplicador_produzido_noticia']) : (''); ?>"
+									value="<?= (isset($pagamentos)) ? esc($pagamentos['multiplicador_produzido_noticia'], 'attr') : (''); ?>"
 									<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 							</div>
 						</div>
@@ -126,7 +126,7 @@
 					<div class="mb-3 mt-3 collapse">
 						<label class="form-label small text-muted mb-1" for="hash_transacao">Hash da transação do pagamento</label>
 						<input type="text" class="form-control form-control-sm" id="hash_transacao" required name="hash_transacao"
-							value="<?= (isset($pagamentos)) ? ($pagamentos['hash_transacao']) : (''); ?>"
+							value="<?= (isset($pagamentos)) ? esc($pagamentos['hash_transacao'], 'attr') : (''); ?>"
 							<?= (isset($pagamentos)) ? ('disabled') : (''); ?>>
 					</div>
 

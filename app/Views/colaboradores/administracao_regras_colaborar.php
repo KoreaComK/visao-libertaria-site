@@ -47,7 +47,7 @@ use CodeIgniter\I18n\Time;
 									<div class="rounded-3" id="editor_artigo_visualizacao_narracao">
 									</div>
 									<textarea id="artigo_visualizacao_narracao" name="artigo_visualizacao_narracao"
-										class="d-none"><?= (isset($dados['artigo_visualizacao_narracao'])) ? ($dados['artigo_visualizacao_narracao']) : (''); ?></textarea>
+										class="d-none"><?= (isset($dados['artigo_visualizacao_narracao'])) ? esc($dados['artigo_visualizacao_narracao']) : (''); ?></textarea>
 									<span class="text-muted">Tags disponíveis: {gancho}, {texto}, {colaboradores}</span>
 								</div>
 							</div>
@@ -74,7 +74,7 @@ use CodeIgniter\I18n\Time;
 									<div class="rounded-3" id="editor_descricao_padrao_youtube">
 									</div>
 									<textarea id="descricao_padrao_youtube" name="descricao_padrao_youtube"
-										class="d-none"><?= (isset($dados['descricao_padrao_youtube'])) ? ($dados['descricao_padrao_youtube']) : (''); ?></textarea>
+										class="d-none"><?= (isset($dados['descricao_padrao_youtube'])) ? esc($dados['descricao_padrao_youtube']) : (''); ?></textarea>
 									<span class="text-muted">Tags disponíveis: {referencias}, {tags}</span>
 								</div>
 							</div>
@@ -101,7 +101,7 @@ use CodeIgniter\I18n\Time;
 									<div class="rounded-3" id="editor_artigo_regras_escrever">
 									</div>
 									<textarea id="artigo_regras_escrever" name="artigo_regras_escrever"
-										class="d-none"><?= (isset($dados['artigo_regras_escrever'])) ? ($dados['artigo_regras_escrever']) : (''); ?></textarea>
+										class="d-none"><?= (isset($dados['artigo_regras_escrever'])) ? esc($dados['artigo_regras_escrever']) : (''); ?></textarea>
 								</div>
 							</div>
 							<div class="d-sm-flex justify-content-end">
@@ -127,7 +127,7 @@ use CodeIgniter\I18n\Time;
 									<div class="rounded-3" id="editor_artigo_regras_revisar">
 									</div>
 									<textarea id="artigo_regras_revisar" name="artigo_regras_revisar"
-										class="d-none"><?= (isset($dados['artigo_regras_revisar'])) ? ($dados['artigo_regras_revisar']) : (''); ?></textarea>
+										class="d-none"><?= (isset($dados['artigo_regras_revisar'])) ? esc($dados['artigo_regras_revisar']) : (''); ?></textarea>
 								</div>
 							</div>
 							<div class="d-sm-flex justify-content-end">
@@ -153,7 +153,7 @@ use CodeIgniter\I18n\Time;
 									<div class="rounded-3" id="editor_artigo_regras_narrar">
 									</div>
 									<textarea id="artigo_regras_narrar" name="artigo_regras_narrar"
-										class="d-none"><?= (isset($dados['artigo_regras_narrar'])) ? ($dados['artigo_regras_narrar']) : (''); ?></textarea>
+										class="d-none"><?= (isset($dados['artigo_regras_narrar'])) ? esc($dados['artigo_regras_narrar']) : (''); ?></textarea>
 								</div>
 							</div>
 							<div class="d-sm-flex justify-content-end">
@@ -179,7 +179,7 @@ use CodeIgniter\I18n\Time;
 									<div class="rounded-3" id="editor_artigo_regras_produzir">
 									</div>
 									<textarea id="artigo_regras_produzir" name="artigo_regras_produzir"
-										class="d-none"><?= (isset($dados['artigo_regras_produzir'])) ? ($dados['artigo_regras_produzir']) : (''); ?></textarea>
+										class="d-none"><?= (isset($dados['artigo_regras_produzir'])) ? esc($dados['artigo_regras_produzir']) : (''); ?></textarea>
 								</div>
 							</div>
 							<div class="d-sm-flex justify-content-end">
@@ -280,38 +280,50 @@ use CodeIgniter\I18n\Time;
 	};
 	const quill_artigo_visualizacao_narracao = new Quill('#editor_artigo_visualizacao_narracao', options);
 	<?php if (isset($dados['artigo_visualizacao_narracao'])): ?>
-		value = '<?= preg_replace('/\s\s+/', '\n', $dados['artigo_visualizacao_narracao']); ?>';
-		delta = quill_artigo_visualizacao_narracao.clipboard.dangerouslyPasteHTML(value);
+		quill_artigo_visualizacao_narracao.clipboard.dangerouslyPasteHTML(<?= json_encode(
+			htmlspecialchars_decode((string) $dados['artigo_visualizacao_narracao'], ENT_QUOTES),
+			JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		); ?>);
 	<?php endif; ?>
 
 	const quill_artigo_regras_escrever = new Quill('#editor_artigo_regras_escrever', options);
 	<?php if (isset($dados['artigo_regras_escrever'])): ?>
-		value = '<?= preg_replace('/\s\s+/', '\n', $dados['artigo_regras_escrever']); ?>';
-		delta = quill_artigo_regras_escrever.clipboard.dangerouslyPasteHTML(value);
+		quill_artigo_regras_escrever.clipboard.dangerouslyPasteHTML(<?= json_encode(
+			htmlspecialchars_decode((string) $dados['artigo_regras_escrever'], ENT_QUOTES),
+			JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		); ?>);
 	<?php endif; ?>
 
 	const quill_artigo_regras_revisar = new Quill('#editor_artigo_regras_revisar', options);
 	<?php if (isset($dados['artigo_regras_revisar'])): ?>
-		value = '<?= preg_replace('/\s\s+/', '\n', $dados['artigo_regras_revisar']); ?>';;
-		delta = quill_artigo_regras_revisar.clipboard.dangerouslyPasteHTML(value);
+		quill_artigo_regras_revisar.clipboard.dangerouslyPasteHTML(<?= json_encode(
+			htmlspecialchars_decode((string) $dados['artigo_regras_revisar'], ENT_QUOTES),
+			JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		); ?>);
 	<?php endif; ?>
 
 	const quill_artigo_regras_narrar = new Quill('#editor_artigo_regras_narrar', options);
 	<?php if (isset($dados['artigo_regras_narrar'])): ?>
-		value = '<?= preg_replace('/\s\s+/', '\n', $dados['artigo_regras_narrar']); ?>';;
-		delta = quill_artigo_regras_narrar.clipboard.dangerouslyPasteHTML(value);
+		quill_artigo_regras_narrar.clipboard.dangerouslyPasteHTML(<?= json_encode(
+			htmlspecialchars_decode((string) $dados['artigo_regras_narrar'], ENT_QUOTES),
+			JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		); ?>);
 	<?php endif; ?>
 
 	const quill_artigo_regras_produzir = new Quill('#editor_artigo_regras_produzir', options);
 	<?php if (isset($dados['artigo_regras_produzir'])): ?>
-		value = '<?= preg_replace('/\s\s+/', '\n', $dados['artigo_regras_produzir']); ?>';;
-		delta = quill_artigo_regras_produzir.clipboard.dangerouslyPasteHTML(value);
+		quill_artigo_regras_produzir.clipboard.dangerouslyPasteHTML(<?= json_encode(
+			htmlspecialchars_decode((string) $dados['artigo_regras_produzir'], ENT_QUOTES),
+			JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		); ?>);
 	<?php endif; ?>
 
 	const quill_descricao_padrao_youtube = new Quill('#editor_descricao_padrao_youtube', options);
 	<?php if (isset($dados['descricao_padrao_youtube'])): ?>
-		value = '<?= preg_replace('/\s\s+/', '\n', $dados['descricao_padrao_youtube']); ?>';;
-		delta = quill_descricao_padrao_youtube.clipboard.dangerouslyPasteHTML(value);
+		quill_descricao_padrao_youtube.clipboard.dangerouslyPasteHTML(<?= json_encode(
+			htmlspecialchars_decode((string) $dados['descricao_padrao_youtube'], ENT_QUOTES),
+			JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		); ?>);
 	<?php endif; ?>
 
 </script>

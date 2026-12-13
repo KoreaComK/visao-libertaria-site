@@ -47,7 +47,7 @@ use CodeIgniter\I18n\Time;
 									<label class="form-label" for="titulo">Título</label>
 									<input type="text" class="form-control" id="titulo" name="titulo"
 										placeholder="Título do artigo"
-										value="<?= (isset($estaticas['titulo'])) ? (str_replace('"', "'", $estaticas['titulo'])) : (''); ?>">
+										value="<?= (isset($estaticas['titulo'])) ? esc($estaticas['titulo'], 'attr') : (''); ?>">
 								</div>
 							</div>
 
@@ -58,7 +58,7 @@ use CodeIgniter\I18n\Time;
 									<div class="rounded-3" id="editor_pagina_estatica">
 									</div>
 									<textarea id="conteudo" name="conteudo"
-										class="d-none"><?= (isset($estaticas['conteudo'])) ? ($estaticas['conteudo']) : (''); ?></textarea>
+										class="d-none"><?= (isset($estaticas['conteudo'])) ? esc($estaticas['conteudo']) : (''); ?></textarea>
 								</div>
 							</div>
 
@@ -105,7 +105,7 @@ use CodeIgniter\I18n\Time;
 									<label class="form-label" for="url_friendly">URL amigável</label>
 									<input type="text" class="form-control" id="url_friendly" name="url_friendly"
 										placeholder="URL da página"
-										value="<?= (isset($estaticas['url_friendly'])) ? (str_replace('"', "'", $estaticas['url_friendly'])) : (''); ?>">
+										value="<?= (isset($estaticas['url_friendly'])) ? esc($estaticas['url_friendly'], 'attr') : (''); ?>">
 								</div>
 							</div>
 
@@ -201,8 +201,10 @@ use CodeIgniter\I18n\Time;
 	};
 	const quill_pagina_estatica = new Quill('#editor_pagina_estatica', options);
 	<?php if (isset($estaticas['conteudo'])): ?>
-		value = '<?= preg_replace('/\s\s+/', '\n', $estaticas['conteudo']); ?>';
-		delta = quill_pagina_estatica.clipboard.dangerouslyPasteHTML(value);
+		quill_pagina_estatica.clipboard.dangerouslyPasteHTML(<?= json_encode(
+			htmlspecialchars_decode((string) $estaticas['conteudo'], ENT_QUOTES),
+			JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		); ?>);
 	<?php endif; ?>
 
 </script>

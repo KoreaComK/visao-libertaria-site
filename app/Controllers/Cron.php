@@ -14,8 +14,8 @@ class Cron extends BaseController
 		}
 
 		$configuracaoModel = new \App\Models\ConfiguracaoModel();
-		$hashBase = $configuracaoModel->find('cron_hash')['config_valor'];
-		if ($hash != $hashBase) {
+		$hashBase = (string) ($configuracaoModel->find('cron_hash')['config_valor'] ?? '');
+		if (! is_string($hash) || $hashBase === '' || ! hash_equals($hashBase, $hash)) {
 			return redirect()->to(base_url());
 		}
 
@@ -33,8 +33,8 @@ class Cron extends BaseController
 		}
 
 		$configuracaoModel = new \App\Models\ConfiguracaoModel();
-		$hashBase = $configuracaoModel->find('cron_hash')['config_valor'];
-		if ($hash != $hashBase) {
+		$hashBase = (string) ($configuracaoModel->find('cron_hash')['config_valor'] ?? '');
+		if (! is_string($hash) || $hashBase === '' || ! hash_equals($hashBase, $hash)) {
 			return redirect()->to(base_url());
 		}
 

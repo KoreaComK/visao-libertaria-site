@@ -143,7 +143,7 @@ class ValidaFormularios extends BaseController
 		$validation->setRules([
 			'avatar' => [
 				'label' => 'Avatar',
-				'rules' => 'is_image[avatar]|ext_in[avatar,png]|max_size[avatar,1024]|max_dims[avatar,2048,2048]'
+				'rules' => 'is_image[avatar]|ext_in[avatar,png]|mime_in[avatar,image/png]|max_size[avatar,1024]|max_dims[avatar,2048,2048]'
 			],
 		]);
 		$validation->run();
@@ -320,7 +320,7 @@ class ValidaFormularios extends BaseController
 		$validation->setRules([
 			'audio' => [
 				'label' => 'Arquivo de Áudio',
-				'rules' => 'uploaded[audio]|ext_in[audio,mp3]|max_size[audio,40960]'
+				'rules' => 'uploaded[audio]|ext_in[audio,mp3]|mime_in[audio,audio/mpeg,audio/mp3]|max_size[audio,40960]'
 			],
 		]);
 		$validation->run();
@@ -350,15 +350,15 @@ class ValidaFormularios extends BaseController
 			// ],
 			'rodape' => [
 				'label' => 'Imagem Rodapé',
-				'rules' => 'ext_in[rodape,png]|max_size[rodape,1024]'
+				'rules' => 'ext_in[rodape,png]|mime_in[rodape,image/png]|max_size[rodape,1024]'
 			],
 			'favicon' => [
 				'label' => 'Imagem Favicon',
-				'rules' => 'ext_in[favicon,ico]|max_size[favicon,100]'
+				'rules' => 'ext_in[favicon,ico]|mime_in[favicon,image/x-icon,image/vnd.microsoft.icon,image/ico,image/icon]|max_size[favicon,100]'
 			],
 			'estilos' => [
 				'label' => 'Arquivo de Estilos',
-				'rules' => 'ext_in[estilos,css]|max_size[estilos,3072]'
+				'rules' => 'ext_in[estilos,css]|mime_in[estilos,text/css,text/plain]|max_size[estilos,3072]'
 			],
 		]);
 		$validation->run();
@@ -484,7 +484,7 @@ class ValidaFormularios extends BaseController
 		$validation->setRules([
 			'arquivo' => [
 				'label' => 'Arquivo de detalhamento',
-				'rules' => 'uploaded[arquivo]|ext_in[arquivo,pdf,jpg,jpeg,png]|max_size[arquivo,5120]'
+				'rules' => 'uploaded[arquivo]|ext_in[arquivo,pdf,jpg,jpeg,png]|mime_in[arquivo,application/pdf,image/jpeg,image/png]|max_size[arquivo,5120]'
 			],
 		]);
 		$validation->run();
