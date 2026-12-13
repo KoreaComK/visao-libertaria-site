@@ -996,9 +996,9 @@
 
 					setTimeout(function () {
 						<?php if ($artigo['fase_producao_id'] == '1'): ?>
-							window.location.href = "<?= site_url('colaboradores/artigos/meusArtigos/'); ?>" + retorno.parametros['artigoId'];
+							window.location.href = "<?= site_url('colaboradores/artigos/meusArtigos'); ?>";
 						<?php elseif ($artigo['fase_producao_id'] == '2'): ?>
-							window.location.href = "<?= site_url('colaboradores/artigos/artigosColaborar/'); ?>";
+							window.location.href = "<?= site_url('colaboradores/artigos/artigosColaborar'); ?>";
 						<?php endif; ?>
 					}, 1500);
 
