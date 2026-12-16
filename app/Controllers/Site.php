@@ -132,9 +132,9 @@ class Site extends BaseController
 				'pager'  => null,
 			];
 		} else {
-			$ordenacao = (isset($get['ordenacao']) && $get['ordenacao'] === 'recentes')
-				? 'recentes'
-				: 'curtidas';
+			$ordenacao = (isset($get['ordenacao']) && $get['ordenacao'] === 'curtidas')
+				? 'curtidas'
+				: 'recentes';
 			$pautas = $pautasModel->getPautas(false, false, false, $pesquisa, $ordenacao);
 			if ($modo === 'ids') {
 				$pautas->aplicarFiltroPorCategorias($ids);

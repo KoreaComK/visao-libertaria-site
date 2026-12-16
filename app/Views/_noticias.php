@@ -41,44 +41,44 @@
 					<div class="card border-secondary bg-dark text-light">
 						<div class="card-header border-secondary">
 							<h2 class="h5 card-title mb-0 text-white">
-								<i class="bi bi-funnel pe-2" aria-hidden="true"></i>Buscar notícias
+								<i class="bi bi-funnel pe-2" aria-hidden="true"></i>Filtros
 							</h2>
 						</div>
 						<div class="card-body">
-							<form method="get" id="formFiltroNoticias" action="<?= site_url('site/noticias'); ?>">
-								<div class="row g-3 align-items-end">
-									<div class="col-12 col-md-9">
-										<label for="pesquisa" class="form-label">Buscar</label>
-										<div class="input-group input-group-sm">
-											<span class="input-group-text bg-secondary border-secondary text-white"><i class="bi bi-search" aria-hidden="true"></i></span>
-											<input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="pesquisa" name="pesquisa"
-												placeholder="Buscar por título, texto ou link…"
-												value="<?= isset($_GET['pesquisa']) ? esc($_GET['pesquisa']) : ''; ?>">
-										</div>
-									</div>
-									<div class="col-12 col-md-3 d-flex flex-column justify-content-end">
-										<div class="vl-noticias-filtro-botoes d-flex flex-column flex-sm-row gap-2 w-100 align-items-stretch">
-											<button type="submit" class="btn vl-noticias-btn-filtro text-nowrap">
-												<i class="bi bi-search pe-2" aria-hidden="true"></i>Filtrar
-											</button>
-											<a href="<?= site_url('site/noticias'); ?>" id="vl-noticias-limpar" role="button" class="btn btn-outline-light text-nowrap">
-												<i class="bi bi-x-lg pe-1" aria-hidden="true"></i>Limpar
-											</a>
-										</div>
-									</div>
-								</div>
-							</form>
-
-							<div class="vl-noticias-filtros-avancados mt-4 pt-3 border-top border-secondary">
+							<div class="vl-noticias-filtros-avancados">
 								<button type="button" class="btn btn-link btn-sm text-decoration-none text-white-50 px-0 vl-noticias-filtros-toggle"
 									id="btn-filtros-avancados"
 									data-bs-toggle="collapse" data-bs-target="#collapse-filtros-noticias"
 									aria-expanded="false" aria-controls="collapse-filtros-noticias">
-									<span>Categorias e ordenação</span>
+									<span>Buscar notícias, categorias e ordenação</span>
 									<i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
 								</button>
 								<div class="collapse" id="collapse-filtros-noticias">
-									<div class="vl-noticias-categorias mt-3">
+									<form method="get" id="formFiltroNoticias" action="<?= site_url('site/noticias'); ?>" class="mt-3">
+										<div class="row g-3 align-items-end">
+											<div class="col-12 col-md-9">
+												<label for="pesquisa" class="form-label">Buscar notícias</label>
+												<div class="input-group input-group-sm">
+													<span class="input-group-text bg-secondary border-secondary text-white"><i class="bi bi-search" aria-hidden="true"></i></span>
+													<input type="text" class="form-control form-control-sm bg-dark text-light border-secondary" id="pesquisa" name="pesquisa"
+														placeholder="Buscar por título, texto ou link…"
+														value="<?= isset($_GET['pesquisa']) ? esc($_GET['pesquisa']) : ''; ?>">
+												</div>
+											</div>
+											<div class="col-12 col-md-3 d-flex flex-column justify-content-end">
+												<div class="vl-noticias-filtro-botoes d-flex flex-column flex-sm-row gap-2 w-100 align-items-stretch">
+													<button type="submit" class="btn vl-noticias-btn-filtro text-nowrap">
+														<i class="bi bi-search pe-2" aria-hidden="true"></i>Filtrar
+													</button>
+													<a href="<?= site_url('site/noticias'); ?>" id="vl-noticias-limpar" role="button" class="btn btn-outline-light text-nowrap">
+														<i class="bi bi-x-lg pe-1" aria-hidden="true"></i>Limpar
+													</a>
+												</div>
+											</div>
+										</div>
+									</form>
+
+									<div class="vl-noticias-categorias mt-4 pt-3 border-top border-secondary">
 										<p class="form-label mb-2">Categorias</p>
 										<div class="d-flex flex-wrap gap-2 mb-3">
 											<button type="button" class="btn btn-sm vl-noticias-chip is-active" id="btn-categorias-todas">Todas as categorias</button>
@@ -101,11 +101,11 @@
 									<div class="vl-noticias-ordenacao mt-4 pt-3 border-top border-secondary">
 										<p class="form-label mb-2">Ordenação</p>
 										<div class="d-flex flex-wrap gap-2" id="filtro-ordenacao">
-											<button type="button" class="btn btn-sm vl-noticias-chip btn-ordenacao is-active" data-ordenacao="curtidas">
-												Mais relevantes
-											</button>
-											<button type="button" class="btn btn-sm vl-noticias-chip btn-ordenacao" data-ordenacao="recentes">
+											<button type="button" class="btn btn-sm vl-noticias-chip btn-ordenacao is-active" data-ordenacao="recentes">
 												Mais recentes
+											</button>
+											<button type="button" class="btn btn-sm vl-noticias-chip btn-ordenacao" data-ordenacao="curtidas">
+												Mais relevantes
 											</button>
 										</div>
 									</div>
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
 	var lastFetchedKey = null;
 	var categoriasModo = 'todas';
 	var categoriasIds = [];
-	var ordenacaoNoticias = 'curtidas';
+	var ordenacaoNoticias = 'recentes';
 
 	function destroyNoticiasListWidgets($wrap) {
 		var $grid = $wrap.find('.pautas-list');
@@ -428,7 +428,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function chaveFiltro(term) {
 		var d = dadosFiltroNoticias(term);
-		return [d.pesquisa || '', d.categorias_modo || 'todas', d.categorias || '', d.ordenacao || 'curtidas'].join('|');
+		return [d.pesquisa || '', d.categorias_modo || 'todas', d.categorias || '', d.ordenacao || 'recentes'].join('|');
 	}
 
 	function syncUrlFiltros(term) {
@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			u.searchParams.delete('categorias_modo');
 			u.searchParams.delete('categorias');
 		}
-		if (d.ordenacao && d.ordenacao !== 'curtidas') {
+		if (d.ordenacao && d.ordenacao !== 'recentes') {
 			u.searchParams.set('ordenacao', d.ordenacao);
 		} else {
 			u.searchParams.delete('ordenacao');
@@ -484,7 +484,7 @@ document.addEventListener('DOMContentLoaded', function () {
 		if (d.categorias) {
 			params.set('categorias', d.categorias);
 		}
-		if (d.ordenacao && d.ordenacao !== 'curtidas') {
+		if (d.ordenacao && d.ordenacao !== 'recentes') {
 			params.set('ordenacao', d.ordenacao);
 		}
 		params.set('partial', '1');
@@ -558,16 +558,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function restaurarOrdenacaoDaUrl() {
 		var u = new URL(window.location.href);
-		var valor = u.searchParams.get('ordenacao') || 'curtidas';
-		ordenacaoNoticias = valor === 'recentes' ? 'recentes' : 'curtidas';
+		var valor = u.searchParams.get('ordenacao') || 'recentes';
+		ordenacaoNoticias = valor === 'curtidas' ? 'curtidas' : 'recentes';
 		atualizarBotoesOrdenacao();
 	}
 
 	function filtrosAvancadosAtivosNaUrl() {
 		var u = new URL(window.location.href);
 		var modo = u.searchParams.get('categorias_modo') || 'todas';
-		var ordenacao = u.searchParams.get('ordenacao') || 'curtidas';
-		return (modo !== 'todas') || (ordenacao === 'recentes');
+		var ordenacao = u.searchParams.get('ordenacao') || 'recentes';
+		var pesquisa = (u.searchParams.get('pesquisa') || '').trim();
+		return (modo !== 'todas') || (ordenacao === 'curtidas') || (pesquisa !== '');
 	}
 
 	function abrirFiltrosAvancadosSeNecessario() {
@@ -618,7 +619,7 @@ document.addEventListener('DOMContentLoaded', function () {
 			$('#pesquisa').val('');
 			categoriasModo = 'todas';
 			categoriasIds = idsTodasCategorias();
-			ordenacaoNoticias = 'curtidas';
+			ordenacaoNoticias = 'recentes';
 			atualizarBotoesCategorias();
 			atualizarBotoesOrdenacao();
 			clearTimeout(debounceTimer);
