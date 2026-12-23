@@ -45,8 +45,11 @@
 							<p class="mb-2">
 								<a href="https://www.youtube.com/channel/UC9ycYMBQqlnE0h4dSyrdv0A" class="link-light link-underline-opacity-75" target="_blank" rel="noopener noreferrer">Mundo em Revolução: Notícias geopolíticas de guerras e conflitos.</a>
 							</p>
-							<p class="mb-0">
+							<p class="mb-2">
 								<a href="https://www.youtube.com/channel/UCSyG9ph5BJSmPRyzc_eGC4g" class="link-light link-underline-opacity-75" target="_blank" rel="noopener noreferrer">Visão Libertária: Notícias diárias montadas de forma distribuídas e descentralizadas.</a>
+							</p>
+							<p class="mb-0">
+								<a href="https://www.youtube.com/channel/UCZpXP5keQzJDVvFeMRpUnPA" class="link-light link-underline-opacity-75" target="_blank" rel="noopener noreferrer">ANCAP SI: Projeto feito inteiramente por IA, com foco em explicar notícias de forma rápida e direta.</a>
 							</p>
 
 							<h2 class="h6 text-white fw-semibold border-bottom border-secondary pb-2 mb-3 mt-4">Canais sobre outros temas</h2>
