@@ -99,7 +99,7 @@ use CodeIgniter\I18n\Time;
       <!-- Paginação (escondida para infinite scroll) -->
       <?php if (isset($videosList['pager'])): ?>
          <div class="d-none">
-            <?= $videosList['pager']->links('videos', 'default_template') ?>
+            <?= $videosList['pager']->links('default', 'default_template') ?>
          </div>
       <?php endif; ?>
 
@@ -131,7 +131,7 @@ use CodeIgniter\I18n\Time;
 
       // Inicializar Infinite Scroll
       $grid.infiniteScroll({
-         path: '?page={{#}}',
+         path: '.vl-site-videos .next_page',
          append: '.video-item',
          history: false,
          outlayer: $grid.data('masonry'),
