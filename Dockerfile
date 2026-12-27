@@ -1,33 +1,6 @@
-FROM php:8.0-alpine
+FROM php:8.3-alpine
 
-RUN apk add --no-cache openrc linux-headers
-
-# PHP dependencies
-RUN apk update && apk add --no-cache ${PHPIZE_DEPS} \
-    bash\
-    curl-dev \
-    libpng-dev \
-    libxml2-dev \
-    oniguruma-dev \
-    icu-dev
-RUN docker-php-ext-install \
-    pdo \
-    pdo_mysql \
-    mysqli \
-    curl \
-    gd \
-    simplexml \
-    xml \
-    mbstring \
-    dom \
-    intl \
-    ctype \
-    tokenizer \
-    xmlwriter \
-    openssl
-
-# Xdebug
-RUN pecl install xdebug && docker-php-ext-enable xdebug
+RUN apk add --no-cache openrc bash
 
 # docker-php-ext-extensions
 RUN curl -sSLf \
@@ -35,8 +8,8 @@ RUN curl -sSLf \
         https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions && \
     chmod +x /usr/local/bin/install-php-extensions
 
-# Composer
-RUN install-php-extensions @composer
+# Extensões da aplicação e do ambiente de testes
+RUN install-php-extensions gd intl mysqli pdo_mysql xdebug @composer
 
 # Apache 2
 RUN apk add --no-cache apache2
